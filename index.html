@@ -313,12 +313,18 @@
       <div class="bg-surface-container flex items-center justify-center p-3 max-h-[716px] overflow-auto" data-stitch-vh="max-h-[716px]===max-h-[70vh]">
         <img id="story-preview-img" src alt="Vista previa pieza" class="max-h-[634px] w-auto rounded object-contain shadow" data-stitch-vh="max-h-[634px]===max-h-[62vh]">
       </div>
-      <div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant flex items-center justify-between gap-2 text-xs">
-        <span class="text-on-surface-variant">Clic derecho o mantén presionado para guardar la imagen</span>
-        <a id="story-preview-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-primary text-on-primary font-semibold shrink-0">
-          <span class="material-symbols-outlined text-[15px]">open_in_new</span>
-          Abrir aparte
-        </a>
+      <div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="text-on-surface-variant">Descarga directa o mantén presionado para guardar</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="story-preview-download" type="button" onclick="downloadCurrentStoryPreview()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-primary hover:bg-primary-container text-on-primary font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[15px]">download</span>
+            <span>Descargar</span>
+          </button>
+          <a id="story-preview-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-outline-variant bg-surface hover:border-primary text-on-surface font-semibold">
+            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+            <span>Abrir</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -1775,13 +1781,237 @@
       return `${tipo} *${item.title}* (REF. ${item.ref})${colorTxt}\n🔥 ${priceText} · Caja incluida y envío $0 en Bogotá (24h)\nMíralo y pide aquí 👇\n${link}`;
     }
 
-    function getStoryImagePath(item) {
+    const STORY_FALLBACK_PHOTOS = {"GA-03":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/281-g-force-automatico-at-9005-zafiro-ref-ga-03-foto-1.webp","RL-N03":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1742-rolex-datejust-crystal-bicolor-champagne-ref-rl-n03-foto-1.webp","RM-002":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1811-richard-mille-skeleton-racing-red-ref-rm-o02-foto-1.webp","RB-AVI-GLD":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/235-ray-ban-aviador-gold-green-foto-1.webp","MM-N02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1721-miu-miu-rimless-lilac-ref-mm-n02-foto-1.webp","GS-N08":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1717-casio-g-shock-royal-blue-rugged-ref-gs-n08-foto-1.webp","OK-15":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1225-oakley-metal-prizm-ruby-ref-ok-15-foto-1.webp","IV-Z03":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1616-invicta-bolt-zeus-semiautomatico-solar-gold-ref-iv-z03-foto-1.webp","TH-D02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/3306-tommy-hilfiger-sky-gold-ref-th-d02-foto-1.webp","TH-C01-YEL":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/3329-tag-heuer-carrera-pop-racing-ref-th-c01-foto-1.webp","CT-P01-AMB":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1425-cartier-panthere-facet-ref-ct-p01-foto-1.webp","HB-05":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1934-hublot-classic-fusion-rose-gold-ref-hb-05-foto-1.webp","SW-D04":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/5162-swarovski-crystal-petite-emerald-gold-ref-sw-d04-foto-1.webp","TS-04":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1204-tous-rose-blush-ref-ts-04-foto-1.webp","TT-C02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1751-tissot-t-race-black-rose-ref-tt-c02-foto-1.webp","OM-05":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/305-omega-seamaster-ocean-blue-ref-om-05-foto-1.webp","TH-CLASSIC-TAN":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2190-tommy-hilfiger-classic-polar-tan-foto-1.webp","CASIO-GREEN":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2152-casio-ana-digital-green-steel-foto-1.webp","CT-EXEC-AMB":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1430-executive-gold-double-bridge-foto-2.webp","CT-RIV-AMB":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1426-cartier-riviere-rectangular-foto-3.webp","RM-034":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1921-richard-mille-carbon-racing-red-ref-rm-o34-foto-1.webp","RM-016":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1825-richard-mille-x-skeleton-racing-red-ref-rm-o16-foto-1.webp","DS-02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1851-diesel-four-time-bicolor-polar-ref-ds-02-foto-1.webp","IV-CS02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1620-invicta-crystal-signature-gold-champagne-ref-iv-cs02-foto-1.webp","MM-14":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1334-miu-miu-cat-blue-crystal-ref-mm-14-foto-1.webp","MM-04":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1324-miu-miu-rose-crystal-ref-mm-04-foto-1.webp","OK-16":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1226-oakley-metal-prizm-blush-ref-ok-16-foto-1.webp","OK-11":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1221-oakley-coast-green-mirror-ref-ok-11-foto-1.webp","OK-14":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1224-oakley-radar-black-shield-ref-ok-14-foto-1.webp","OK-01":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/251-oakley-urban-pink-mirror-ref-ok-01-foto-1.webp","OK-09":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/259-oakley-sport-smoke-ref-ok-09-foto-1.webp","OK-10":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/260-oakley-classic-black-ref-ok-10-foto-1.webp","GA-36":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1512-g-force-automatico-atelier-rose-polar-ref-ga-36-foto-1.webp","GA-08":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/286-g-force-automatico-at-820-zafiro-ref-ga-08-foto-1.webp","GF-02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/262-g-force-gold-nitro-red-ref-gf-02-foto-1.webp","GS-N01":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1710-casio-g-shock-digital-red-ref-gs-n01-foto-1.webp","RS-02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/507-rolex-submariner-oro-rosa-negro-ref-rs-02-foto-1.webp","RD-34":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1967-rolex-dama-yacht-rubber-white-rose-ref-rd-34-foto-1.webp","RD-39":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1972-rolex-dama-rainbow-rubber-white-rose-ref-rd-39-foto-1.webp","RD-26":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1959-rolex-dama-submariner-golden-sapphire-ref-rd-26-foto-1.webp","RD-05":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1790-rolex-dama-set-plata-zafiro-ref-rd-05-foto-1.webp","RB-HEX-GLD":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/237-ray-ban-hexagonal-gold-green-foto-1.webp","RB-BROW-GLD":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/240-ray-ban-browline-gold-green-foto-1.webp","RB-CLUB-GRN":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/241-ray-ban-clubmaster-round-green-foto-1.webp","RB-ANG-ONYX":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/245-ray-ban-angular-onyx-foto-1.webp","RB-RND-FOR":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/246-ray-ban-round-forest-foto-1.webp","RB-IMP-AMB":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1403-ray-ban-imperial-octavia-ambar-foto-1.webp","RB-IMP-OCT":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1405-ray-ban-imperial-octavia-smoke-foto-1.webp","RB-HER-FOR":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1409-ray-ban-heritage-crown-forest-foto-1.webp","RB-OV-AMB":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1412-ray-ban-oval-coast-amber-foto-1.webp","RB-OV-NOIR":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1418-ray-ban-oval-coast-noir-foto-1.webp","RB-OV-FOR":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1420-ray-ban-oval-coast-forest-foto-1.webp","RB-RND-FOR2":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1416-ray-ban-golden-round-forest-foto-1.webp","RB-OV-SMK":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1421-ray-ban-oval-coast-smoke-foto-1.webp","RB-EV-CRY":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1414-ray-ban-everyday-icons-foto-1.webp","RB-IC-OPT":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1415-ray-ban-crystal-optical-foto-1.webp","DIC-9704":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/9704-saint-lumiere-rose-ref-dic-9704-foto-1.webp","DIC-9707":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/9707-saint-mini-digital-rose-ref-dic-9707-foto-1.webp","MM-N08":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/WhatsApp%20Image%202026-12-21%20at%2012.25.44%20PM.jpeg","TT-D03":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/2142-tissot-t-race-dama-fuchsia-foto-1.webp","MM-N07":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/WhatsApp%20Image%202026-12-21%20at%2012.25.25%20PM.jpeg"};
+    const storyCanvasCache = {};
+    let currentPreviewStoryId = null;
+
+    function getStoryFilename(item, fmt = activeStoryFormat) {
       if (item.kind === 'hook') {
-        if (activeStoryFormat === '9x16') return `../../images/${item.img916}`;
-        if (activeStoryFormat === '1x1') return `../../images/${item.img11}`;
-        return `../../images/${item.img45}`;
+        if (fmt === '9x16') return item.img916;
+        if (fmt === '1x1') return item.img11;
+        return item.img45;
       }
-      return `../../images/${item.imgBase}_${activeStoryFormat}.jpg`;
+      return `${item.imgBase}_${fmt}.jpg`;
+    }
+
+    function getStoryImagePath(item, fmt = activeStoryFormat) {
+      const cacheKey = `${item.id}_${fmt}`;
+      if (storyCanvasCache[cacheKey]) return storyCanvasCache[cacheKey];
+      return `../../images/${getStoryFilename(item, fmt)}`;
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function buildCanvasStoryDataUrl(item, fmt = activeStoryFormat) {
+      const cacheKey = `${item.id}_${fmt}`;
+      if (storyCanvasCache[cacheKey]) return Promise.resolve(storyCanvasCache[cacheKey]);
+
+      const dims = fmt === '9x16' ? { w: 720, h: 1280 } : fmt === '1x1' ? { w: 800, h: 800 } : { w: 800, h: 1000 };
+      const canvas = document.createElement('canvas');
+      canvas.width = dims.w;
+      canvas.height = dims.h;
+      const ctx = canvas.getContext('2d');
+
+      const drawBase = (loadedImg) => {
+        ctx.fillStyle = '#FCF9F4';
+        ctx.fillRect(0, 0, dims.w, dims.h);
+
+        const pad = Math.round(dims.w * 0.06);
+        const headerH = Math.round(dims.h * 0.11);
+        ctx.fillStyle = '#012D1D';
+        ctx.fillRect(0, 0, dims.w, headerH);
+
+        ctx.fillStyle = '#F5E6C4';
+        ctx.font = `700 ${Math.round(dims.w * 0.045)}px Georgia, serif`;
+        ctx.fillText('VÉRTICE', pad, Math.round(headerH * 0.62));
+        ctx.fillStyle = '#DCE5DC';
+        ctx.font = `600 ${Math.round(dims.w * 0.022)}px sans-serif`;
+        ctx.fillText('BOGOTÁ · ENVÍO $0 EN 24H', dims.w - pad - ctx.measureText('BOGOTÁ · ENVÍO $0 EN 24H').width, Math.round(headerH * 0.6));
+
+        const footerH = Math.round(dims.h * 0.24);
+        const mediaTop = headerH + Math.round(pad * 0.6);
+        const mediaH = dims.h - mediaTop - footerH - Math.round(pad * 0.6);
+        const mediaW = dims.w - pad * 2;
+
+        if (loadedImg) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(pad, mediaTop, mediaW, mediaH);
+          ctx.strokeStyle = '#E0DDD5';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(pad, mediaTop, mediaW, mediaH);
+
+          const scale = Math.min((mediaW - 24) / loadedImg.width, (mediaH - 24) / loadedImg.height);
+          const dw = loadedImg.width * scale;
+          const dh = loadedImg.height * scale;
+          ctx.drawImage(loadedImg, pad + (mediaW - dw) / 2, mediaTop + (mediaH - dh) / 2, dw, dh);
+        } else {
+          ctx.fillStyle = '#012D1D';
+          ctx.fillRect(pad, mediaTop, mediaW, mediaH);
+          ctx.fillStyle = '#F5E6C4';
+          ctx.font = `700 ${Math.round(dims.w * 0.055)}px Georgia, serif`;
+          const hookLines = wrapCanvasLines(ctx, item.title, mediaW - pad * 2);
+          let hy = mediaTop + Math.round(mediaH * 0.36);
+          hookLines.slice(0, 3).forEach(ln => {
+            ctx.fillText(ln, pad * 2, hy);
+            hy += Math.round(dims.w * 0.072);
+          });
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `500 ${Math.round(dims.w * 0.032)}px sans-serif`;
+          ctx.fillText('256 modelos · Relojes y Gafas UV400', pad * 2, hy + 24);
+        }
+
+        const isSale = item.compare > item.price;
+        if (isSale || item.kind === 'hook') {
+          const badgeTxt = item.kind === 'hook' ? 'COLECCIÓN 2026' : 'SALE';
+          ctx.fillStyle = item.kind === 'hook' ? '#012D1D' : '#6E1423';
+          const bw = Math.round(dims.w * 0.24);
+          const bh = Math.round(dims.w * 0.065);
+          ctx.fillRect(pad + 16, mediaTop + 16, bw, bh);
+          ctx.fillStyle = '#F5E6C4';
+          ctx.font = `700 ${Math.round(dims.w * 0.025)}px sans-serif`;
+          ctx.fillText(badgeTxt, pad + 30, mediaTop + 16 + Math.round(bh * 0.65));
+        }
+
+        const footY = dims.h - footerH;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, footY, dims.w, footerH);
+        ctx.fillStyle = '#E0DDD5';
+        ctx.fillRect(0, footY, dims.w, 2);
+
+        let cy = footY + Math.round(footerH * 0.26);
+        if (item.ref) {
+          ctx.fillStyle = '#414844';
+          ctx.font = `700 ${Math.round(dims.w * 0.024)}px monospace`;
+          ctx.fillText(`REF. ${item.ref}`, pad, cy);
+          cy += Math.round(dims.w * 0.048);
+        }
+        ctx.fillStyle = '#012D1D';
+        ctx.font = `700 ${Math.round(dims.w * 0.042)}px Georgia, serif`;
+        const titleLines = wrapCanvasLines(ctx, item.title, dims.w - pad * 2);
+        titleLines.slice(0, 2).forEach(ln => {
+          ctx.fillText(ln, pad, cy);
+          cy += Math.round(dims.w * 0.05);
+        });
+
+        if (item.price > 0) {
+          ctx.fillStyle = isSale ? '#6E1423' : '#012D1D';
+          ctx.font = `700 ${Math.round(dims.w * 0.044)}px monospace`;
+          ctx.fillText(formatCOP(item.price), pad, dims.h - Math.round(footerH * 0.16));
+        } else {
+          ctx.fillStyle = '#012D1D';
+          ctx.font = `600 ${Math.round(dims.w * 0.03)}px sans-serif`;
+          ctx.fillText('Caja incluida · Pago contra verificación en Bogotá', pad, dims.h - Math.round(footerH * 0.16));
+        }
+
+        try {
+          const out = canvas.toDataURL('image/jpeg', 0.92);
+          storyCanvasCache[cacheKey] = out;
+          return out;
+        } catch (e) {
+          return STORY_FALLBACK_PHOTOS[item.ref] || '';
+        }
+      };
+
+      const photoUrl = item.ref ? STORY_FALLBACK_PHOTOS[item.ref] : '';
+      if (!photoUrl) {
+        return Promise.resolve(drawBase(null));
+      }
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(drawBase(img));
+        img.onerror = () => resolve(drawBase(null));
+        img.src = photoUrl;
+      });
+    }
+
+    function handleStoryImgError(imgEl, id) {
+      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      if (!item || imgEl.dataset.fallbackDone === '1') return;
+      const file = getStoryFilename(item);
+      if (!imgEl.dataset.triedRoot) {
+        imgEl.dataset.triedRoot = '1';
+        imgEl.src = `images/${file}`;
+        return;
+      }
+      imgEl.dataset.fallbackDone = '1';
+      buildCanvasStoryDataUrl(item, activeStoryFormat).then((url) => {
+        if (url) {
+          imgEl.src = url;
+          if (currentPreviewStoryId === id) {
+            const pImg = document.getElementById('story-preview-img');
+            const pOpen = document.getElementById('story-preview-open');
+            if (pImg) pImg.src = url;
+            if (pOpen) pOpen.href = url;
+          }
+        }
+      });
+    }
+
+    async function downloadStoryImage(id, btn) {
+      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      if (!item) return;
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) btn.innerHTML = `<span class="material-symbols-outlined text-[14px] animate-spin">progress_activity</span><span>...</span>`;
+      try {
+        const filename = `VERTICE_${(item.ref || item.id)}_${activeStoryFormat}.jpg`;
+        const candidates = [getStoryImagePath(item), `images/${getStoryFilename(item)}`];
+        let blobUrl = null;
+        for (const src of candidates) {
+          if (src.startsWith('data:')) {
+            blobUrl = src;
+            break;
+          }
+          try {
+            const resp = await fetch(src);
+            if (resp.ok) {
+              const blob = await resp.blob();
+              blobUrl = URL.createObjectURL(blob);
+              break;
+            }
+          } catch (e) {}
+        }
+        if (!blobUrl) {
+          blobUrl = await buildCanvasStoryDataUrl(item, activeStoryFormat);
+        }
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        if (blobUrl.startsWith('blob:')) {
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+        }
+        if (btn) {
+          btn.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span><span>Lista</span>`;
+          setTimeout(() => { btn.innerHTML = origHtml; }, 1400);
+        }
+      } catch (e) {
+        if (btn) btn.innerHTML = origHtml;
+      }
+    }
+
+    function downloadCurrentStoryPreview() {
+      if (!currentPreviewStoryId) return;
+      const btn = document.getElementById('story-preview-download');
+      downloadStoryImage(currentPreviewStoryId, btn);
     }
 
     function copyTextFast(text, btn, okLabel) {
@@ -1835,10 +2065,15 @@
     function openStoryPreview(id) {
       const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
       if (!item) return;
+      currentPreviewStoryId = id;
       const imgPath = getStoryImagePath(item);
       document.getElementById('story-preview-title').textContent = item.title;
       document.getElementById('story-preview-sub').textContent = item.ref ? `REF. ${item.ref} · Formato ${activeStoryFormat.replace('x', ':')}` : `Pieza Gancho · Formato ${activeStoryFormat.replace('x', ':')}`;
-      document.getElementById('story-preview-img').src = imgPath;
+      const pImg = document.getElementById('story-preview-img');
+      delete pImg.dataset.triedRoot;
+      delete pImg.dataset.fallbackDone;
+      pImg.onerror = () => handleStoryImgError(pImg, id);
+      pImg.src = imgPath;
       document.getElementById('story-preview-open').href = imgPath;
       const modal = document.getElementById('story-preview-modal');
       modal.classList.remove('hidden');
@@ -1846,6 +2081,7 @@
     }
 
     function closeStoryPreview() {
+      currentPreviewStoryId = null;
       const modal = document.getElementById('story-preview-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -1975,7 +2211,7 @@
           <article class="bg-surface-container-lowest border ${isPosted ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-outline-variant'} rounded-lg p-3.5 flex flex-col justify-between gap-3">
             <div class="flex gap-3">
               <button type="button" onclick="openStoryPreview('${item.id}')" class="w-20 h-24 rounded border border-outline-variant bg-surface-container overflow-hidden shrink-0 group relative" title="Ver imagen grande">
-                <img src="${imgPath}" alt="${item.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="${imgPath}" alt="${item.title}" loading="lazy" onerror="handleStoryImgError(this, '${item.id}')" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                 <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/65 text-white text-[9px] font-mono">${activeStoryFormat.replace('x', ':')}</span>
               </button>
               <div class="min-w-0 flex-1 space-y-1">
@@ -1985,7 +2221,7 @@
                 </div>
                 <h3 class="font-display text-sm font-semibold text-on-surface leading-snug line-clamp-2">${item.title}</h3>
                 <div class="flex flex-wrap items-center gap-1.5">${priceLine}</div>
-                <p class="text-[11px] text-on-surface-variant">${item.kind === 'hook' ? '249 modelos en tienda' : `${item.colors} ${item.colors === 1 ? 'color' : 'colores'} en tienda`}</p>
+                <p class="text-[11px] text-on-surface-variant">${item.kind === 'hook' ? '256 modelos en tienda' : `${item.colors} ${item.colors === 1 ? 'color' : 'colores'} en tienda`}</p>
               </div>
             </div>
 
@@ -1999,13 +2235,17 @@
 
             <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-outline-variant/50">
               <div class="flex items-center gap-1.5">
+                <button type="button" onclick="downloadStoryImage('${item.id}', this)" class="inline-flex items-center gap-1 px-2 py-1.5 rounded border border-outline-variant bg-surface hover:border-primary text-on-surface text-[11px] font-semibold transition-colors" title="Descargar imagen">
+                  <span class="material-symbols-outlined text-[14px]">download</span>
+                  <span>Bajar</span>
+                </button>
                 <button type="button" onclick="copyStoryFull('${item.id}', this)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-primary hover:bg-primary-container text-on-primary text-[11px] font-semibold transition-colors">
                   <span class="material-symbols-outlined text-[14px]">content_copy</span>
                   <span>Texto + link</span>
                 </button>
-                <button type="button" onclick="sendStoryToWa('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-emerald-600/40 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[11px] font-semibold transition-colors" title="Enviar a tu WhatsApp para publicar desde el celular">
+                <button type="button" onclick="sendStoryToWa('${item.id}')" class="inline-flex items-center gap-1 px-2 py-1.5 rounded border border-emerald-600/40 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[11px] font-semibold transition-colors" title="Enviar a tu WhatsApp para publicar desde el celular">
                   <span class="material-symbols-outlined text-[14px]">send</span>
-                  <span>A mi WA</span>
+                  <span>WA</span>
                 </button>
               </div>
               <button type="button" onclick="toggleStoryPostedToday('${item.id}')" class="inline-flex items-center gap-1 px-2 py-1.5 rounded border text-[11px] font-semibold transition-colors ${
