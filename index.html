@@ -1958,10 +1958,23 @@
             const pImg = document.getElementById('story-preview-img');
             const pOpen = document.getElementById('story-preview-open');
             if (pImg) pImg.src = url;
-            if (pOpen) pOpen.href = url;
+            if (pOpen) {
+              toOpenableUrl(url).then((openUrl) => { pOpen.href = openUrl; });
+            }
           }
         }
       });
+    }
+
+    async function toOpenableUrl(src) {
+      if (!src || !src.startsWith('data:')) return src;
+      try {
+        const res = await fetch(src);
+        const blob = await res.blob();
+        return URL.createObjectURL(blob);
+      } catch (e) {
+        return src;
+      }
     }
 
     async function downloadStoryImage(id, btn) {
@@ -1975,7 +1988,7 @@
         let blobUrl = null;
         for (const src of candidates) {
           if (src.startsWith('data:')) {
-            blobUrl = src;
+            blobUrl = await toOpenableUrl(src);
             break;
           }
           try {
@@ -1988,7 +2001,8 @@
           } catch (e) {}
         }
         if (!blobUrl) {
-          blobUrl = await buildCanvasStoryDataUrl(item, activeStoryFormat);
+          const dataUrl = await buildCanvasStoryDataUrl(item, activeStoryFormat);
+          blobUrl = await toOpenableUrl(dataUrl);
         }
         const a = document.createElement('a');
         a.href = blobUrl;
@@ -2074,7 +2088,11 @@
       delete pImg.dataset.fallbackDone;
       pImg.onerror = () => handleStoryImgError(pImg, id);
       pImg.src = imgPath;
-      document.getElementById('story-preview-open').href = imgPath;
+      const pOpen = document.getElementById('story-preview-open');
+      pOpen.href = imgPath;
+      if (imgPath.startsWith('data:')) {
+        toOpenableUrl(imgPath).then((openUrl) => { pOpen.href = openUrl; });
+      }
       const modal = document.getElementById('story-preview-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
