@@ -134,18 +134,18 @@
           </div>
           <div>
             <p id="kpi-collected" class="font-display text-2xl sm:text-3xl font-semibold text-primary">$0 COP</p>
-            <p class="text-xs text-on-surface-variant mt-1">Anticipos 50% y pagos 100% verificados</p>
+            <p class="text-xs text-on-surface-variant mt-1">Pagos 100% y abonos verificados</p>
           </div>
         </article>
 
         <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between text-on-surface-variant">
-            <span class="text-xs font-semibold uppercase tracking-wider">Saldo contraentrega</span>
+            <span class="text-xs font-semibold uppercase tracking-wider">Saldo pendiente</span>
             <span class="material-symbols-outlined text-tertiary text-[20px]">local_shipping</span>
           </div>
           <div>
             <p id="kpi-pending-cod" class="font-display text-2xl sm:text-3xl font-semibold text-tertiary">$0 COP</p>
-            <p class="text-xs text-on-surface-variant mt-1">50% restante por cobrar al entregar</p>
+            <p class="text-xs text-on-surface-variant mt-1">Saldos por cobrar de acuerdos puntuales</p>
           </div>
         </article>
 
@@ -216,7 +216,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-outline-variant/60 pb-4">
         <div>
           <h2 class="font-display text-2xl font-semibold text-on-surface">Seguimiento de compras por etapas</h2>
-          <p class="text-xs text-on-surface-variant mt-1">Controla disponibilidad, soporte de pago, despacho, ruta en Bogotá y cobro del 50% restante al entregar.</p>
+          <p class="text-xs text-on-surface-variant mt-1">Controla disponibilidad, soporte de pago, despacho y ruta en Bogotá.</p>
         </div>
         <div class="relative w-full md:w-72">
           <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
@@ -354,14 +354,14 @@
             <input id="mo-total" required type="number" min="10000" step="100" value="81900" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
           </div>
           <div>
-            <label class="block font-semibold mb-1">Abono recibido COP</label>
-            <input id="mo-upfront" type="number" min="0" step="100" placeholder="Auto (50% o 100%)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+            <label class="block font-semibold mb-1">Pago recibido COP</label>
+            <input id="mo-upfront" type="number" min="0" step="100" placeholder="Auto (100% o acuerdo)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
           </div>
           <div>
             <label class="block font-semibold mb-1">Modalidad</label>
             <select id="mo-mode" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-              <option value="50">50% hoy + saldo al recibir</option>
               <option value="100">100% pago completo</option>
+              <option value="50">Acuerdo interno (abono + saldo)</option>
             </select>
           </div>
           <div>
@@ -530,7 +530,7 @@
         barrio: 'Torres de Sevilla 2',
         address: 'Cra 72 bis # 152B-32',
         building: 'Conjunto Torres de Sevilla 2 · Torre A3 · Apto 404',
-        notes: 'Subtotal $339.500 · Beneficio VIP -$33.950 · Total $305.550 COP · Abono recibido $160.000 · Saldo contraentrega $145.550 COP.',
+        notes: 'Subtotal $339.500 · Beneficio VIP -$33.950 · Total $305.550 COP · Abono recibido $160.000 · Saldo pendiente $145.550 COP.',
         items: '1x CARTIER PANTHERE FACET · ÁMBAR (CT-P01-AMB) | 1x TOMMY HILFIGER CLASSIC NOIR (TH-CLASSIC-NOIR) | 1x TISSOT T-RACE DAMA FUCHSIA (TT-D03) | 1x CARTIER PANTHERE FACET · HUMO (CT-P01-HUM) | 1x MIU MIU CAT SMOKE CRYSTAL (MM-N07)',
         itemImages: [
           'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1425-cartier-panthere-facet-ref-ct-p01-foto-1.webp',
@@ -750,12 +750,14 @@
     function renderKPIs(orders, analytics) {
       const totalSales = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
       const collected = orders.reduce((acc, o) => {
-        const paidUpfront = o.stage >= 3 ? (Number(o.upfront) || 0) : 0;
-        const paidCod = (o.mode === '50' && (o.codPaid || o.stage === 5)) ? (Number(o.cod) || 0) : 0;
+        const st = Number(o.stage) || 1;
+        const paidUpfront = st >= 3 ? (Number(o.upfront) || 0) : 0;
+        const paidCod = (Number(o.cod) > 0 && (o.codPaid || st === 5)) ? (Number(o.cod) || 0) : 0;
         return acc + paidUpfront + paidCod;
       }, 0);
       const pendingCod = orders.reduce((acc, o) => {
-        if (o.mode === '50' && !o.codPaid && o.stage < 5) {
+        const st = Number(o.stage) || 1;
+        if (Number(o.cod) > 0 && !o.codPaid && st < 5) {
           return acc + (Number(o.cod) || 0);
         }
         return acc;
@@ -778,7 +780,7 @@
         { key: 'views', label: '2. Vistas de producto (Quick View / Ficha)', val: analytics.counts.views, color: 'bg-primary/90' },
         { key: 'carts', label: '3. Agregados al carrito', val: analytics.counts.carts, color: 'bg-primary/80' },
         { key: 'delivery', label: '4. Paso 2 · Datos de entrega Bogotá', val: analytics.counts.delivery, color: 'bg-tertiary' },
-        { key: 'payment', label: '5. Paso 3 · Selección de pago (50/50 o 100%)', val: analytics.counts.payment, color: 'bg-tertiary/90' },
+        { key: 'payment', label: '5. Paso 3 · Selección de medio de pago', val: analytics.counts.payment, color: 'bg-tertiary/90' },
         { key: 'whatsapp', label: '6. Cierre · Envío confirmado a WhatsApp', val: analytics.counts.whatsapp, color: 'bg-secondary' }
       ];
       const maxVal = Math.max(1, steps[0].val);
@@ -958,14 +960,14 @@
 
       if (step === 3) {
         const codReminder = order.mode === '50' && !order.codPaid && Number(order.cod) > 0
-          ? `\n• Saldo contraentrega al recibir: *${formatCOP(order.cod)}*`
+          ? `\n• Saldo pendiente: *${formatCOP(order.cod)}*`
           : `\n• Estado de pago: *100% pagado*`;
-        return `Hola ${order.customer}, ¡muchas gracias! ✅\n\nConfirmamos el *recibido de tu abono por ${formatCOP(order.upfront)}* (Total: *${formatCOP(order.total)}*) para el pedido *${order.id}*:\n${itemsBullets}${codReminder}\n\n📦 *Tu despacho ya está en progreso (entrega 24h en Bogotá)* hacia:\n• Localidad y barrio: ${order.localidad} · ${order.barrio}\n• Dirección: ${order.address}${buildingLine}${notesLine}\n\nTe avisaremos por aquí apenas el domiciliario salga en ruta.`;
+        return `Hola ${order.customer}, ¡muchas gracias! ✅\n\nConfirmamos el *recibido de tu pago por ${formatCOP(order.upfront)}* (Total: *${formatCOP(order.total)}*) para el pedido *${order.id}*:\n${itemsBullets}${codReminder}\n\n📦 *Tu despacho ya está en progreso (entrega 24h en Bogotá)* hacia:\n• Localidad y barrio: ${order.localidad} · ${order.barrio}\n• Dirección: ${order.address}${buildingLine}${notesLine}\n\nTe avisaremos por aquí apenas el domiciliario salga en ruta.`;
       }
 
       if (step === 4) {
         const codBlock = order.mode === '50' && !order.codPaid && Number(order.cod) > 0
-          ? `\n\n💵 *Saldo pendiente al recibir:* *${formatCOP(order.cod)}*\nPuedes pagarlo al domiciliario en efectivo, Nequi / Llave Bre-B (316 782 9495) o solicitar link PSE/tarjeta.`
+          ? `\n\n💵 *Saldo pendiente:* *${formatCOP(order.cod)}*\nPuedes pagarlo por Nequi / Llave Bre-B (316 782 9495) o link PSE/tarjeta.`
           : `\n\n✅ Tu pedido ya está *100% pagado*, solo debes recibirlo.`;
         return `Hola ${order.customer}, *¡tu pedido ${order.id} de VÉRTICE ya va en camino!* 🛵\n\nPor favor estate pendiente para recibir en:\n• ${order.address}${order.building && order.building !== 'N/A' ? ` (${order.building})` : ''}\n• ${order.barrio}, ${order.localidad}${order.notes ? `\n• Indicaciones: ${order.notes}` : ''}${codBlock}`;
       }
@@ -1279,9 +1281,9 @@
 
               <div class="md:col-span-3 space-y-1 md:text-right">
                 <p class="font-display text-lg font-semibold text-on-surface">${formatCOP(o.total)}</p>
-                <p class="text-[11px] text-on-surface-variant">${is50 ? 'Abono + saldo al recibir' : '100% pago completo'} · ${o.method}</p>
-                <p class="text-[11px] font-mono text-primary">Abono recibido: ${formatCOP(o.upfront)}</p>
-                ${is50 ? `<p class="text-[11px] font-mono ${o.codPaid || o.stage === 5 ? 'text-emerald-700 line-through' : 'text-secondary font-semibold'}">Saldo contraentrega: ${formatCOP(o.cod)}</p>` : ''}
+                <p class="text-[11px] text-on-surface-variant">${is50 ? 'Acuerdo interno (abono + saldo)' : '100% pago completo'} · ${o.method}</p>
+                <p class="text-[11px] font-mono text-primary">${is50 ? 'Abono recibido' : 'Pago recibido'}: ${formatCOP(o.upfront)}</p>
+                ${is50 ? `<p class="text-[11px] font-mono ${o.codPaid || o.stage === 5 ? 'text-emerald-700 line-through' : 'text-secondary font-semibold'}">Saldo pendiente: ${formatCOP(o.cod)}</p>` : ''}
               </div>
             </div>
 
@@ -1331,7 +1333,7 @@
                 ${is50 && !o.codPaid && Number(o.stage) >= 4 ? `
                   <button onclick="markCodPaid('${o.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-primary text-primary hover:bg-primary/5 text-xs font-semibold transition-colors">
                     <span class="material-symbols-outlined text-[15px]">payments</span>
-                    Registrar 50% restante cobrado
+                    Registrar saldo cobrado
                   </button>
                 ` : (!Array.isArray(o.itemImages) || !o.itemImages.length ? '<span class="text-[11px] text-on-surface-variant">Control directo por etapas y soporte WhatsApp</span>' : '')}
               </div>
@@ -1365,7 +1367,11 @@
       const idx = orders.findIndex(o => o.id === id);
       if (idx !== -1) {
         orders[idx].stage = Number(newStage);
-        if (orders[idx].stage === 5) orders[idx].codPaid = true;
+        if (orders[idx].stage === 5) {
+          orders[idx].codPaid = true;
+        } else if (Number(orders[idx].cod) > 0) {
+          orders[idx].codPaid = false;
+        }
         saveOrders(orders);
         renderAll();
       }
