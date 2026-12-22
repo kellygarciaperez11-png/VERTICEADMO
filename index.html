@@ -73,7 +73,15 @@
         </div>
       </a>
 
-      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <button id="cloud-sync-btn" type="button" onclick="openCloudSyncModal()" title="Conectar sincronización automática de pedidos en la nube" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 transition-colors">
+          <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="cloud-sync-label" class="hidden sm:inline">Nube: Sin conectar</span>
+          <span class="sm:hidden">Nube</span>
+        </button>
+        <button id="cloud-sync-refresh-btn" type="button" onclick="syncOrdersFromCloud(false, this)" title="Sincronizar pedidos desde la nube ahora" class="hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[17px]">sync</span>
+        </button>
         <button id="mode-toggle-btn" onclick="toggleRealOnlyMode()" title="Cambiar entre Base demo + Reales o Solo datos reales" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-xs font-medium text-on-surface transition-colors">
           <span class="material-symbols-outlined text-[16px]">database</span>
           <span id="mode-toggle-label" class="hidden sm:inline">Base demo + Reales</span>
@@ -106,7 +114,7 @@
         <button id="tab-btn-difusion" type="button" onclick="switchDashboardTab(&#39;difusion&#39;)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors">
           <span class="material-symbols-outlined text-[16px]">bolt</span>
           <span>Historias y Links Rápidos</span>
-          <span id="difusion-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-secondary text-on-secondary">62</span>
+          <span id="difusion-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-secondary text-on-secondary">57</span>
         </button>
       </div>
       <p class="text-[11px] text-on-surface-variant hidden sm:block">Copia en 1 clic el link directo <span class="font-mono text-primary">?ref=</span> y el texto listo para WhatsApp, Instagram o Facebook.</p>
@@ -259,9 +267,15 @@
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-outline-variant/60">
           <label for="catalog-base-url-input" class="text-xs font-semibold text-on-surface shrink-0">URL base de tu tienda:</label>
-          <input id="catalog-base-url-input" type="url" placeholder="https://tu-tienda-vertice.com/CatalogoPrincipal.html" class="flex-1 px-3 py-2 rounded border border-outline-variant bg-surface font-mono text-xs text-on-surface focus:outline-none focus:border-primary" oninput="updateCatalogBaseUrl(this.value)">
-          <button type="button" onclick="resetCatalogBaseUrl()" class="px-3 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container text-xs font-medium text-on-surface-variant shrink-0">Auto-detectar</button>
+          <input id="catalog-base-url-input" type="url" placeholder="https://kellygarciaperez11-png.github.io/TU-CATALOGO/" class="flex-1 px-3 py-2 rounded border border-outline-variant bg-surface font-mono text-xs text-on-surface focus:outline-none focus:border-primary" oninput="updateCatalogBaseUrl(this.value)">
+          <button type="button" onclick="resetCatalogBaseUrl()" class="px-3 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container text-xs font-medium text-on-surface-variant shrink-0">Restaurar URL</button>
         </div>
+        <p id="catalog-url-warning" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-1.5">
+          ⚠️ Falta configurar la URL pública de tu <strong>Catálogo Principal</strong> (la que abren tus clientes, sin <code>VERTICEADMOD</code> ni <code>DashboardTienda</code>). Pégala arriba para que cada link <code>?ref=</code> abra directo su producto.
+        </p>
+        <p id="catalog-url-ok" class="hidden text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded px-3 py-1.5">
+          ✅ URL pública configurada: todos los links <code>?ref=</code> llevan directo a cada producto en tu catálogo.
+        </p>
       </div>
 
       <!-- Controles de formato, filtro y búsqueda -->
@@ -299,29 +313,30 @@
   </main>
 
   <!-- Modal Vista Previa de Imagen Social -->
-  <div id="story-preview-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this)closeStoryPreview()">
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-md w-full overflow-hidden shadow-2xl">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-outline-variant">
-        <div>
-          <h3 id="story-preview-title" class="font-display text-base font-semibold text-on-surface">Vista previa</h3>
-          <p id="story-preview-sub" class="text-[11px] font-mono text-on-surface-variant"></p>
+  <div id="story-preview-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4" onclick="if(event.target===this)closeStoryPreview()" role="dialog" aria-modal="true">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl max-w-md w-full max-h-[870px] flex flex-col overflow-hidden shadow-2xl" data-stitch-vh="max-h-[870px]===max-h-[85dvh]">
+      <div class="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b border-outline-variant bg-surface-container-lowest">
+        <div class="min-w-0">
+          <h3 id="story-preview-title" class="font-display text-base font-semibold text-on-surface truncate">Vista previa</h3>
+          <p id="story-preview-sub" class="text-[11px] font-mono text-on-surface-variant truncate"></p>
         </div>
-        <button type="button" onclick="closeStoryPreview()" class="text-on-surface-variant hover:text-on-surface">
-          <span class="material-symbols-outlined">close</span>
+        <button type="button" onclick="closeStoryPreview()" aria-label="Cerrar vista previa" class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3.5 py-2 rounded-full border border-outline-variant bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold transition-colors">
+          <span>Cerrar</span>
+          <span class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
-      <div class="bg-surface-container flex items-center justify-center p-3 max-h-[716px] overflow-auto" data-stitch-vh="max-h-[716px]===max-h-[70vh]">
-        <img id="story-preview-img" src alt="Vista previa pieza" class="max-h-[634px] w-auto rounded object-contain shadow" data-stitch-vh="max-h-[634px]===max-h-[62vh]">
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-surface-container flex items-center justify-center p-3">
+        <img id="story-preview-img" src alt="Vista previa pieza" class="max-h-[563px] w-auto rounded object-contain shadow" data-stitch-vh="max-h-[563px]===max-h-[55dvh]">
       </div>
-      <div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="text-on-surface-variant">Descarga directa o mantén presionado para guardar</span>
+      <div class="shrink-0 px-4 py-3 bg-surface-container-low border-t border-outline-variant flex flex-wrap items-center justify-between gap-2 text-xs">
+        <button type="button" onclick="closeStoryPreview()" class="min-h-[44px] px-3.5 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container text-on-surface font-semibold">Cerrar</button>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="story-preview-download" type="button" onclick="downloadCurrentStoryPreview()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-primary hover:bg-primary-container text-on-primary font-semibold transition-colors">
-            <span class="material-symbols-outlined text-[15px]">download</span>
+          <button id="story-preview-download" type="button" onclick="downloadCurrentStoryPreview()" class="inline-flex items-center gap-1 min-h-[44px] px-3.5 py-2 rounded bg-primary hover:bg-primary-container text-on-primary font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[16px]">download</span>
             <span>Descargar</span>
           </button>
-          <a id="story-preview-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-outline-variant bg-surface hover:border-primary text-on-surface font-semibold">
-            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+          <a id="story-preview-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1 min-h-[44px] px-3 py-2 rounded border border-outline-variant bg-surface hover:border-primary text-on-surface font-semibold">
+            <span class="material-symbols-outlined text-[16px]">open_in_new</span>
             <span>Abrir</span>
           </a>
         </div>
@@ -330,145 +345,164 @@
   </div>
 
   <!-- Modal Nuevo Pedido Manual -->
-  <div id="new-order-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-lg w-full p-6 space-y-4 shadow-xl max-h-[921px] overflow-y-auto" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
-      <div class="flex items-center justify-between border-b border-outline-variant pb-3">
-        <h3 id="modal-order-title" class="font-display text-xl font-semibold text-on-surface">Registrar pedido manual</h3>
-        <button onclick="closeNewOrderModal()" class="text-on-surface-variant hover:text-on-surface">
-          <span class="material-symbols-outlined">close</span>
+  <div id="new-order-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-start sm:items-center justify-center p-3 pt-4 pb-4 sm:p-4 overflow-y-auto" onclick="if(event.target===this)closeNewOrderModal()" role="dialog" aria-modal="true">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl max-w-lg w-full max-h-[870px] flex flex-col overflow-hidden shadow-xl" data-stitch-vh="max-h-[870px]===max-h-[85dvh]">
+      <div class="shrink-0 flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-b border-outline-variant bg-surface-container-lowest">
+        <h3 id="modal-order-title" class="font-display text-lg sm:text-xl font-semibold text-on-surface">Registrar pedido manual</h3>
+        <button type="button" onclick="closeNewOrderModal()" aria-label="Cerrar ventana" class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3.5 py-2 rounded-full border border-outline-variant bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold transition-colors">
+          <span>Cerrar</span>
+          <span class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
-      <form id="new-order-form" onsubmit="submitNewOrder(event)" class="space-y-3 text-xs">
-        <input type="hidden" id="mo-edit-id" value>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold mb-1">Nombre del cliente *</label>
-            <input id="mo-name" required type="text" placeholder="Ej: Camilo Herrera" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 space-y-4">
+        <div id="wa-import-box" class="bg-emerald-50/80 border border-emerald-200 rounded-md p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-emerald-950 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-emerald-700">content_paste_go</span>
+              Pegar mensaje de WhatsApp (auto-llena el pedido)
+            </span>
+            <button type="button" onclick="parseWaOrderText()" class="px-2.5 py-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold shrink-0">Extraer datos</button>
           </div>
-          <div>
-            <label class="block font-semibold mb-1">WhatsApp *</label>
-            <input id="mo-phone" required type="tel" placeholder="310 555 0192" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-          </div>
+          <textarea id="mo-wa-paste" rows="3" placeholder="Pega aquí el mensaje que te llegó al WhatsApp (nombre, piezas, REF, total, dirección)..." class="w-full px-2.5 py-1.5 rounded border border-emerald-300 bg-white text-[11px] font-body focus:outline-none focus:border-emerald-600"></textarea>
+          <p id="mo-wa-parse-status" class="hidden text-[11px] text-emerald-800 font-medium"></p>
         </div>
-        <div>
-          <label class="block font-semibold mb-1">Piezas y referencia *</label>
-          <input id="mo-items" required type="text" placeholder="Ej: 1x Tommy Hilfiger Sky Gold (TH-D02)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div>
-            <label class="block font-semibold mb-1">Total COP *</label>
-            <input id="mo-total" required type="number" min="10000" step="100" value="81900" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+        <form id="new-order-form" onsubmit="submitNewOrder(event)" class="space-y-3 text-xs">
+          <input type="hidden" id="mo-edit-id" value>
+          <input type="hidden" id="mo-parsed-images" value>
+          <input type="hidden" id="mo-parsed-details" value>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold mb-1">Nombre del cliente *</label>
+              <input id="mo-name" required type="text" placeholder="Ej: Camilo Herrera" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">WhatsApp *</label>
+              <input id="mo-phone" required type="tel" placeholder="310 555 0192" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+            </div>
           </div>
           <div>
-            <label class="block font-semibold mb-1">Pago recibido COP</label>
-            <input id="mo-upfront" type="number" min="0" step="100" placeholder="Auto (100% o acuerdo)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+            <label class="block font-semibold mb-1">Piezas y referencia *</label>
+            <input id="mo-items" required type="text" placeholder="Ej: 1x Tommy Hilfiger Sky Gold (TH-D02)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
           </div>
-          <div>
-            <label class="block font-semibold mb-1">Modalidad</label>
-            <select id="mo-mode" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-              <option value="100">100% pago completo</option>
-              <option value="50">Acuerdo interno (abono + saldo)</option>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-semibold mb-1">Total COP *</label>
+              <input id="mo-total" required type="number" min="10000" step="100" value="81900" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Pago recibido COP</label>
+              <input id="mo-upfront" type="number" min="0" step="100" placeholder="Auto (100% o acuerdo)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Modalidad</label>
+              <select id="mo-mode" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+                <option value="100">100% pago completo</option>
+                <option value="50">Acuerdo interno (abono + saldo)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Medio de pago</label>
+              <select id="mo-method" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+                <option value="Nequi / Llave Bre-B">Nequi / Llave Bre-B</option>
+                <option value="Link de pago (PSE, tarjeta débito o crédito)">Link de pago (PSE, tarjeta débito o crédito)</option>
+                <option value="Transferencia Bancolombia">Bancolombia</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="block font-semibold mb-1">Medio de pago</label>
-            <select id="mo-method" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-              <option value="Nequi / Llave Bre-B">Nequi / Llave Bre-B</option>
-              <option value="Link de pago (PSE, tarjeta débito o crédito)">Link de pago (PSE, tarjeta débito o crédito)</option>
-              <option value="Transferencia Bancolombia">Bancolombia</option>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold mb-1">Localidad</label>
+              <select id="mo-localidad" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+                <option>Chapinero</option>
+                <option>Usaquén</option>
+                <option>Suba</option>
+                <option>Teusaquillo</option>
+                <option>Kennedy</option>
+                <option>Engativá</option>
+                <option>Fontibón</option>
+                <option>Santa Fe</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Barrio *</label>
+              <input id="mo-barrio" required type="text" placeholder="Ej: Rosales" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+            </div>
           </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold mb-1">Localidad</label>
-            <select id="mo-localidad" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-              <option>Chapinero</option>
-              <option>Usaquén</option>
-              <option>Suba</option>
-              <option>Teusaquillo</option>
-              <option>Kennedy</option>
-              <option>Engativá</option>
-              <option>Fontibón</option>
-              <option>Santa Fe</option>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold mb-1">Dirección completa *</label>
+              <input id="mo-address" required type="text" placeholder="Cra 7 # 72-41" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Edificio / Conjunto</label>
+              <input id="mo-building" type="text" placeholder="Torre 2 Apto 504" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+            </div>
           </div>
-          <div>
-            <label class="block font-semibold mb-1">Barrio *</label>
-            <input id="mo-barrio" required type="text" placeholder="Ej: Rosales" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold mb-1">Etapa del proceso</label>
+              <select id="mo-stage" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+                <option value="1">1. Por confirmar disponibilidad</option>
+                <option value="2">2. Pago pendiente / soporte</option>
+                <option value="3">3. Pago recibido · Despacho</option>
+                <option value="4">4. En camino (Bogotá 24h)</option>
+                <option value="5">5. Entregado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Indicaciones específicas</label>
+              <input id="mo-notes" type="text" placeholder="Dejar en portería / llamar al llegar" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+            </div>
           </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold mb-1">Dirección completa *</label>
-            <input id="mo-address" required type="text" placeholder="Cra 7 # 72-41" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-          </div>
-          <div>
-            <label class="block font-semibold mb-1">Edificio / Conjunto</label>
-            <input id="mo-building" type="text" placeholder="Torre 2 Apto 504" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold mb-1">Etapa del proceso</label>
-            <select id="mo-stage" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-              <option value="1">1. Por confirmar disponibilidad</option>
-              <option value="2">2. Pago pendiente / soporte</option>
-              <option value="3">3. Pago recibido · Despacho</option>
-              <option value="4">4. En camino (Bogotá 24h)</option>
-              <option value="5">5. Entregado</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold mb-1">Indicaciones específicas</label>
-            <input id="mo-notes" type="text" placeholder="Dejar en portería / llamar al llegar" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeNewOrderModal()" class="px-4 py-2 rounded border border-outline-variant text-on-surface hover:bg-surface-container">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-semibold hover:bg-primary-container">Guardar pedido</button>
-        </div>
-      </form>
+        </form>
+      </div>
+      <div class="shrink-0 px-4 py-3 sm:px-6 bg-surface-container-low border-t border-outline-variant flex items-center justify-end gap-2 text-xs">
+        <button type="button" onclick="closeNewOrderModal()" class="min-h-[44px] px-4 py-2 rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container font-semibold">Cancelar</button>
+        <button type="submit" form="new-order-form" class="min-h-[44px] px-4 py-2 rounded bg-primary text-on-primary font-semibold hover:bg-primary-container">Guardar pedido</button>
+      </div>
     </div>
   </div>
 
   <!-- Modal Activar y Enviar Mensaje Consolidado por WhatsApp -->
-  <div id="wa-message-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-xl w-full p-6 space-y-4 shadow-xl max-h-[921px] overflow-y-auto" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
-      <div class="flex items-start justify-between gap-3 border-b border-outline-variant pb-3">
-        <div>
+  <div id="wa-message-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-start sm:items-center justify-center p-3 pt-4 pb-4 sm:p-4 overflow-y-auto" onclick="if(event.target===this)closeWaMessageModal()" role="dialog" aria-modal="true">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl max-w-xl w-full max-h-[870px] flex flex-col overflow-hidden shadow-xl" data-stitch-vh="max-h-[870px]===max-h-[85dvh]">
+      <div class="shrink-0 flex items-start justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-b border-outline-variant bg-surface-container-lowest">
+        <div class="min-w-0">
           <span id="wa-modal-step-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary mb-1">Paso 1</span>
-          <h3 id="wa-modal-title" class="font-display text-xl font-semibold text-on-surface">Activar envío de mensaje por WhatsApp</h3>
-          <p id="wa-modal-customer" class="text-xs text-on-surface-variant mt-0.5"></p>
+          <h3 id="wa-modal-title" class="font-display text-lg sm:text-xl font-semibold text-on-surface">Activar envío de mensaje por WhatsApp</h3>
+          <p id="wa-modal-customer" class="text-xs text-on-surface-variant mt-0.5 truncate"></p>
         </div>
-        <button type="button" onclick="closeWaMessageModal()" class="text-on-surface-variant hover:text-on-surface">
-          <span class="material-symbols-outlined">close</span>
+        <button type="button" onclick="closeWaMessageModal()" aria-label="Cerrar ventana" class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3.5 py-2 rounded-full border border-outline-variant bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold transition-colors">
+          <span>Cerrar</span>
+          <span class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
 
-      <div id="wa-modal-items-preview" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 space-y-4">
+        <div id="wa-modal-items-preview" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
 
-      <div class="space-y-2 text-xs">
-        <div class="flex items-center justify-between">
-          <label for="wa-modal-text" class="font-semibold text-on-surface">Mensaje consolidado para el cliente (editable antes de enviar)</label>
-          <button type="button" onclick="resetWaModalText()" class="text-[11px] font-medium text-primary hover:underline">Restaurar plantilla</button>
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <label for="wa-modal-text" class="font-semibold text-on-surface">Mensaje consolidado para el cliente (editable antes de enviar)</label>
+            <button type="button" onclick="resetWaModalText()" class="text-[11px] font-medium text-primary hover:underline shrink-0">Restaurar plantilla</button>
+          </div>
+          <textarea id="wa-modal-text" rows="8" class="w-full p-3 rounded-md border border-outline-variant bg-surface font-body text-xs leading-relaxed text-on-surface focus:outline-none focus:border-primary"></textarea>
         </div>
-        <textarea id="wa-modal-text" rows="9" class="w-full p-3 rounded-md border border-outline-variant bg-surface font-body text-xs leading-relaxed text-on-surface focus:outline-none focus:border-primary"></textarea>
+
+        <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer select-none bg-surface-container-low border border-outline-variant rounded-md p-3">
+          <input id="wa-modal-advance" type="checkbox" checked class="rounded border-outline-variant text-primary focus:ring-primary">
+          <span id="wa-modal-advance-label">Actualizar automáticamente la etapa del pedido al activar este envío</span>
+        </label>
       </div>
 
-      <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer select-none bg-surface-container-low border border-outline-variant rounded-md p-3">
-        <input id="wa-modal-advance" type="checkbox" checked class="rounded border-outline-variant text-primary focus:ring-primary">
-        <span id="wa-modal-advance-label">Actualizar automáticamente la etapa del pedido al activar este envío</span>
-      </label>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/60">
-        <button type="button" onclick="copyWaModalMessage(this)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container text-xs font-semibold text-on-surface">
+      <div class="shrink-0 px-4 py-3 sm:px-6 bg-surface-container-low border-t border-outline-variant flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="copyWaModalMessage(this)" class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container text-xs font-semibold text-on-surface">
           <span class="material-symbols-outlined text-[16px]">content_copy</span>
           <span>Copiar texto</span>
         </button>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="closeWaMessageModal()" class="px-4 py-2 rounded border border-outline-variant text-xs text-on-surface hover:bg-surface-container">Cancelar</button>
-          <button type="button" onclick="activateAndSendWaMessage()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors shadow-sm">
+          <button type="button" onclick="closeWaMessageModal()" class="min-h-[44px] px-4 py-2 rounded border border-outline-variant bg-surface text-xs font-semibold text-on-surface hover:bg-surface-container">Cancelar</button>
+          <button type="button" onclick="activateAndSendWaMessage()" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors shadow-sm">
             <span class="material-symbols-outlined text-[16px]">send</span>
             <span>Activar y enviar por WhatsApp</span>
           </button>
@@ -478,26 +512,82 @@
   </div>
 
   <!-- Modal Confirmar Reinicio Real del Tablero -->
-  <div id="reset-confirm-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this)closeResetConfirmModal()">
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-md w-full p-6 space-y-4 shadow-xl">
-      <div class="flex items-start justify-between gap-3 border-b border-outline-variant pb-3">
-        <div>
+  <div id="reset-confirm-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-start sm:items-center justify-center p-3 pt-4 pb-4 sm:p-4 overflow-y-auto" onclick="if(event.target===this)closeResetConfirmModal()" role="dialog" aria-modal="true">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl max-w-md w-full max-h-[870px] flex flex-col overflow-hidden shadow-xl" data-stitch-vh="max-h-[870px]===max-h-[85dvh]">
+      <div class="shrink-0 flex items-start justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-b border-outline-variant bg-surface-container-lowest">
+        <div class="min-w-0">
           <h3 class="font-display text-lg font-semibold text-on-surface">Reiniciar datos del tablero</h3>
           <p class="text-xs text-on-surface-variant mt-0.5">Esta acción limpia de verdad los pedidos y métricas locales.</p>
         </div>
-        <button type="button" onclick="closeResetConfirmModal()" class="text-on-surface-variant hover:text-on-surface">
-          <span class="material-symbols-outlined">close</span>
+        <button type="button" onclick="closeResetConfirmModal()" aria-label="Cerrar ventana" class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3.5 py-2 rounded-full border border-outline-variant bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold transition-colors">
+          <span>Cerrar</span>
+          <span class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
-      <p class="text-xs text-on-surface leading-relaxed">
-        ¿Deseas borrar todos los pedidos guardados, contadores del embudo y marcas de historias publicadas hoy para dejar el panel en cero?
-      </p>
-      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-outline-variant/60">
-        <button type="button" onclick="closeResetConfirmModal()" class="px-4 py-2 rounded border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container">Cancelar</button>
-        <button type="button" onclick="confirmResetDashboard()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-secondary hover:bg-secondary/90 text-on-secondary text-xs font-semibold transition-colors">
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+        <p class="text-xs text-on-surface leading-relaxed">
+          ¿Deseas borrar todos los pedidos guardados, contadores del embudo y marcas de historias publicadas hoy para dejar el panel en cero?
+        </p>
+      </div>
+      <div class="shrink-0 px-4 py-3 sm:px-6 bg-surface-container-low border-t border-outline-variant flex flex-wrap items-center justify-end gap-2">
+        <button type="button" onclick="closeResetConfirmModal()" class="min-h-[44px] px-4 py-2 rounded border border-outline-variant bg-surface text-xs font-semibold text-on-surface hover:bg-surface-container">Cancelar</button>
+        <button type="button" onclick="confirmResetDashboard()" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded bg-secondary hover:bg-secondary/90 text-on-secondary text-xs font-semibold transition-colors">
           <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
           <span>Sí, reiniciar todo a cero</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sincronización Automática en la Nube (Google Sheets / Apps Script) -->
+  <div id="cloud-sync-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4" onclick="if(event.target===this)closeCloudSyncModal()" role="dialog" aria-modal="true">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl max-w-xl w-full max-h-[870px] flex flex-col overflow-hidden shadow-xl" data-stitch-vh="max-h-[870px]===max-h-[85dvh]">
+      <div class="shrink-0 flex items-start justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-b border-outline-variant bg-surface-container-lowest">
+        <div class="min-w-0">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary mb-1">100% Automático · Gratis</span>
+          <h3 class="font-display text-lg sm:text-xl font-semibold text-on-surface leading-snug">Sincronizar pedidos de clientes en tiempo real</h3>
+        </div>
+        <button type="button" onclick="closeCloudSyncModal()" aria-label="Cerrar ventana" class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3.5 py-2 rounded-full border border-outline-variant bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold transition-colors">
+          <span>Cerrar</span>
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 space-y-3 text-xs text-on-surface">
+        <p class="text-xs text-on-surface-variant leading-relaxed">Como tu página está en GitHub Pages, conecta tu propia Hoja de Google Drive para que cada pedido desde el celular de un cliente llegue solo aquí.</p>
+        <div class="p-3.5 rounded-md border border-outline-variant bg-surface-container-low space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-primary">Paso 1 · Copia este código para Google Sheets</span>
+            <button type="button" onclick="copyAppsScriptCode(this)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-primary text-on-primary text-[11px] font-semibold hover:bg-primary-container transition-colors shrink-0">
+              <span class="material-symbols-outlined text-[14px]">content_copy</span>
+              <span>Copiar código</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-on-surface-variant leading-relaxed">
+            1. Abre <span class="font-semibold text-on-surface">Google Drive</span> → Nueva Hoja de Cálculo.<br>
+            2. Ve al menú <span class="font-semibold text-on-surface">Extensiones → Apps Script</span>, borra lo que haya y pega el código.<br>
+            3. Pulsa <span class="font-semibold text-on-surface">Implementar → Nueva implementación → Aplicación web</span> (Ejecutar como: <em>Yo</em> · Quién tiene acceso: <em>Cualquier persona</em>) y copia la URL <span class="font-mono">/exec</span>.
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="cloud-sync-url-input" class="block font-semibold text-on-surface">Paso 2 · Pega aquí tu URL de Aplicación web (Apps Script)</label>
+          <input id="cloud-sync-url-input" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface font-mono text-[11px] text-on-surface focus:outline-none focus:border-primary">
+          <p class="text-[11px] text-on-surface-variant">Al guardar, todos los enlaces que copies en <strong>Historias y Links Rápidos</strong> llevarán esta conexión automática, y si nos compartes esa URL aquí en el chat también la dejamos fija en tu catálogo.</p>
+        </div>
+
+        <div id="cloud-sync-status-msg" class="hidden p-2.5 rounded border text-[11px]"></div>
+      </div>
+
+      <div class="shrink-0 px-4 py-3 sm:px-6 bg-surface-container-low border-t border-outline-variant flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="clearCloudSyncUrl()" class="min-h-[44px] px-3 py-2 rounded border border-outline-variant bg-surface text-xs text-on-surface-variant hover:text-secondary hover:border-secondary/40">Desconectar</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeCloudSyncModal()" class="min-h-[44px] px-4 py-2 rounded border border-outline-variant bg-surface text-xs font-semibold text-on-surface hover:bg-surface-container">Cerrar</button>
+          <button type="button" onclick="saveAndTestCloudSync(this)" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[16px]">cloud_done</span>
+            <span>Guardar y probar conexión</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -599,6 +689,60 @@
         cod: 145550,
         codPaid: false,
         stage: 3
+      },
+      {
+        id: 'VRT-1002',
+        ts: Date.now() - 1000 * 60 * 30,
+        source: 'web',
+        customer: 'Sonia 3',
+        phone: 'Por definir',
+        localidad: 'Chapinero',
+        barrio: 'Por confirmar por WhatsApp',
+        address: 'Por confirmar por WhatsApp',
+        building: 'N/A',
+        notes: 'Pedido recibido por WhatsApp · Subtotal $265.700 · Beneficio Nivel Plus -$21.256 · Total $244.444 COP.',
+        items: '1x TOMMY HILFIGER CLASSIC POLAR TAN (TH-CLASSIC-TAN) | 1x TOMMY HILFIGER CLASSIC NOIR (TH-CLASSIC-NOIR) | 1x TOMMY HILFIGER ROSE PINK (TH-D05)',
+        itemImages: [
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2190-tommy-hilfiger-classic-polar-tan-foto-1.webp',
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2192-tommy-hilfiger-classic-noir-foto-1.webp',
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/3309-tommy-hilfiger-rose-pink-ref-th-d05-foto-1.webp'
+        ],
+        itemDetails: [
+          {
+            name: 'TOMMY HILFIGER CLASSIC POLAR TAN',
+            ref: 'TH-CLASSIC-TAN',
+            qty: 1,
+            originalPrice: 91900,
+            salePrice: 84548,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2190-tommy-hilfiger-classic-polar-tan-foto-1.webp'
+          },
+          {
+            name: 'TOMMY HILFIGER CLASSIC NOIR',
+            ref: 'TH-CLASSIC-NOIR',
+            qty: 1,
+            originalPrice: 91900,
+            salePrice: 84548,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2192-tommy-hilfiger-classic-noir-foto-1.webp'
+          },
+          {
+            name: 'TOMMY HILFIGER ROSE PINK',
+            ref: 'TH-D05',
+            qty: 1,
+            originalPrice: 81900,
+            salePrice: 75348,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/3309-tommy-hilfiger-rose-pink-ref-th-d05-foto-1.webp'
+          }
+        ],
+        total: 244444,
+        mode: '100',
+        method: 'Nequi / Llave Bre-B',
+        upfront: 244444,
+        cod: 0,
+        codPaid: false,
+        stage: 1
       }
     ];
 
@@ -625,6 +769,7 @@
       const MARCELA_ABONO_SYNC_KEY = 'vertice_seed_vrt1001_abono160_sync_v1';
       const GITHUB_IMGS_SYNC_KEY = 'vertice_seed_vrt1001_github_imgs_sync_v1';
       const MARCELA_ADDR_DETAILS_SYNC_KEY = 'vertice_seed_vrt1001_addr_details_sync_v1';
+      const SONIA_VRT1002_SYNC_KEY = 'vertice_seed_vrt1002_sonia_sync_v1';
       let list = [];
       try {
         const raw = localStorage.getItem(ORDERS_KEY);
@@ -634,8 +779,13 @@
             let cleaned = parsed.filter(o => o.source !== 'demo' && !DEMO_ORDER_IDS.includes(o.id));
             let changed = cleaned.length !== parsed.length;
             if (!localStorage.getItem(CONFIRMED_SEED_SYNC_KEY) && !cleaned.some(o => o.id === 'VRT-1001')) {
-              cleaned = [ ...SEED_ORDERS.map(o => ({ ...o })), ...cleaned ];
+              cleaned = [ { ...SEED_ORDERS[0] }, ...cleaned ];
               localStorage.setItem(CONFIRMED_SEED_SYNC_KEY, '1');
+              changed = true;
+            }
+            if (!localStorage.getItem(SONIA_VRT1002_SYNC_KEY) && !cleaned.some(o => o.id === 'VRT-1002')) {
+              if (SEED_ORDERS[1]) cleaned = [ { ...SEED_ORDERS[1] }, ...cleaned ];
+              localStorage.setItem(SONIA_VRT1002_SYNC_KEY, '1');
               changed = true;
             }
             if (!localStorage.getItem(TISSOT_VRT1001_SYNC_KEY)) {
@@ -1187,7 +1337,9 @@
         if (order.stage === 5) order.codPaid = true;
       }
 
+      order.updatedAt = Date.now();
       saveOrders(orders);
+      if (typeof pushOrderToCloud === 'function') pushOrderToCloud(order);
       renderAll();
       closeWaMessageModal();
 
@@ -1378,7 +1530,9 @@
         } else if (Number(orders[idx].cod) > 0) {
           orders[idx].codPaid = false;
         }
+        orders[idx].updatedAt = Date.now();
         saveOrders(orders);
+        if (typeof pushOrderToCloud === 'function') pushOrderToCloud(orders[idx]);
         renderAll();
       }
     }
@@ -1389,7 +1543,9 @@
       if (idx !== -1 && orders[idx].stage < 5) {
         orders[idx].stage = Number(orders[idx].stage) + 1;
         if (orders[idx].stage === 5) orders[idx].codPaid = true;
+        orders[idx].updatedAt = Date.now();
         saveOrders(orders);
+        if (typeof pushOrderToCloud === 'function') pushOrderToCloud(orders[idx]);
         renderAll();
       }
     }
@@ -1400,7 +1556,9 @@
       if (idx !== -1) {
         orders[idx].codPaid = true;
         orders[idx].stage = 5;
+        orders[idx].updatedAt = Date.now();
         saveOrders(orders);
+        if (typeof pushOrderToCloud === 'function') pushOrderToCloud(orders[idx]);
         renderAll();
       }
     }
@@ -1451,9 +1609,121 @@
       }
     }
 
+    function parseWaOrderText() {
+      const raw = (document.getElementById('mo-wa-paste').value || '').trim();
+      const statusEl = document.getElementById('mo-wa-parse-status');
+      if (!raw) {
+        if (statusEl) {
+          statusEl.textContent = 'Pega primero el texto del pedido de WhatsApp.';
+          statusEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      // 1. Nombre del cliente (ej: "[8:13 p. m., 21/12/2026] Sonia 3: Hola..." o "Nombre: ...")
+      let customer = '';
+      const waHeaderMatch = raw.match(/\]\s*([^:\n]{2,50}):\s*Hola/i);
+      if (waHeaderMatch) customer = waHeaderMatch[1].trim();
+      if (!customer) {
+        const nameLine = raw.match(/(?:Nombre|Cliente)\s*:\s*([^\n]+)/i);
+        if (nameLine) customer = nameLine[1].trim();
+      }
+      if (customer) document.getElementById('mo-name').value = customer;
+
+      // 2. Teléfono
+      const phoneMatch = raw.match(/(?:Tel[eé]fono|WhatsApp|Cel(?:ular)?)\s*:\s*([+\d\s-]{7,18})/i) || raw.match(/\b(3\d{2}[\s-]?\d{3}[\s-]?\d{4})\b/);
+      if (phoneMatch) document.getElementById('mo-phone').value = phoneMatch[1].trim();
+
+      // 3. Localidad / Barrio / Dirección
+      const locMatch = raw.match(/Localidad\s*:\s*([^\n]+)/i);
+      if (locMatch) {
+        const locSel = document.getElementById('mo-localidad');
+        const locVal = locMatch[1].trim().toLowerCase();
+        for (const opt of locSel.options) {
+          if (locVal.includes(opt.value.toLowerCase())) { locSel.value = opt.value; break; }
+        }
+      }
+      const barrioMatch = raw.match(/Barrio\s*:\s*([^\n]+)/i);
+      if (barrioMatch) document.getElementById('mo-barrio').value = barrioMatch[1].trim();
+      const addrMatch = raw.match(/Direcci[oó]n\s*:\s*([^\n]+)/i);
+      if (addrMatch) document.getElementById('mo-address').value = addrMatch[1].trim();
+
+      // 4. Piezas (- 1x NOMBRE (REF. XXX) — $91.900 COP) y Fotos
+      const lines = raw.split(/\r?\n/);
+      const itemStrings = [];
+      const itemDetails = [];
+      const itemImages = [];
+      let sumItems = 0;
+
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i].trim();
+        const itemMatch = ln.match(/^[-•*]?\s*(\d+)\s*x\s+(.+?)\s*\(REF\.?\s*([^)]+)\)\s*(?:[—–-]\s*\$?([\d.,]+))?/i);
+        if (itemMatch) {
+          const qty = Number(itemMatch[1]) || 1;
+          const name = itemMatch[2].trim();
+          const ref = itemMatch[3].trim();
+          const unitPrice = itemMatch[4] ? Number(itemMatch[4].replace(/[^\d]/g, '')) : 0;
+          let img = '';
+          for (let j = i + 1; j < Math.min(i + 3, lines.length); j++) {
+            const fotoM = lines[j].match(/Foto\s*:\s*(https?:\/\/\S+)/i);
+            if (fotoM) { img = fotoM[1].trim(); break; }
+          }
+          itemStrings.push(`${qty}x ${name} (${ref})`);
+          if (img) itemImages.push(img);
+          sumItems += unitPrice * qty;
+          itemDetails.push({
+            name,
+            ref,
+            qty,
+            originalPrice: unitPrice,
+            salePrice: unitPrice,
+            hasDiscount: false,
+            image: img
+          });
+        }
+      }
+
+      if (itemStrings.length) {
+        document.getElementById('mo-items').value = itemStrings.join(' | ');
+        document.getElementById('mo-parsed-images').value = JSON.stringify(itemImages);
+        document.getElementById('mo-parsed-details').value = JSON.stringify(itemDetails);
+      }
+
+      // 5. Total
+      const totalMatch = raw.match(/Total(?:\s*a\s*pagar)?\s*[:\-]?\s*\$?([\d.,]+)\s*COP/i);
+      const parsedTotal = totalMatch ? Number(totalMatch[1].replace(/[^\d]/g, '')) : sumItems;
+      if (parsedTotal > 0) {
+        document.getElementById('mo-total').value = parsedTotal;
+        document.getElementById('mo-upfront').value = parsedTotal;
+        document.getElementById('mo-mode').value = '100';
+      }
+
+      if (!document.getElementById('mo-barrio').value.trim()) {
+        document.getElementById('mo-barrio').value = 'Por confirmar por WhatsApp';
+      }
+      if (!document.getElementById('mo-address').value.trim()) {
+        document.getElementById('mo-address').value = 'Por confirmar por WhatsApp';
+      }
+      if (!document.getElementById('mo-phone').value.trim()) {
+        document.getElementById('mo-phone').value = 'Por definir';
+      }
+
+      if (statusEl) {
+        statusEl.textContent = itemStrings.length
+          ? `✅ Extraídos ${itemStrings.length} producto(s)${parsedTotal ? ` · Total ${formatCOP(parsedTotal)}` : ''}. Revisa y pulsa "Guardar pedido".`
+          : '⚠️ No se detectaron líneas con formato "- 1x NOMBRE (REF. XXX)". Puedes completar los campos manualmente.';
+        statusEl.classList.remove('hidden');
+      }
+    }
+
     function openNewOrderModal() {
       document.getElementById('modal-order-title').textContent = 'Registrar pedido manual';
       document.getElementById('mo-edit-id').value = '';
+      document.getElementById('mo-parsed-images').value = '';
+      document.getElementById('mo-parsed-details').value = '';
+      document.getElementById('mo-wa-paste').value = '';
+      const stEl = document.getElementById('mo-wa-parse-status');
+      if (stEl) stEl.classList.add('hidden');
       document.getElementById('new-order-form').reset();
       document.getElementById('mo-total').value = '81900';
       document.getElementById('mo-upfront').value = '';
@@ -1468,6 +1738,11 @@
       if (!o) return;
       document.getElementById('modal-order-title').textContent = `Editar pedido ${o.id}`;
       document.getElementById('mo-edit-id').value = o.id;
+      document.getElementById('mo-parsed-images').value = '';
+      document.getElementById('mo-parsed-details').value = '';
+      document.getElementById('mo-wa-paste').value = '';
+      const stEl = document.getElementById('mo-wa-parse-status');
+      if (stEl) stEl.classList.add('hidden');
       document.getElementById('mo-name').value = o.customer || '';
       document.getElementById('mo-phone').value = o.phone || '';
       document.getElementById('mo-items').value = o.items || '';
@@ -1503,13 +1778,19 @@
         : (mode === '100' ? total : Math.round(total / 2));
       const cod = Math.max(0, total - upfront);
       const stage = Number(document.getElementById('mo-stage').value) || 1;
+      let parsedImages = [];
+      let parsedDetails = [];
+      try { parsedImages = JSON.parse(document.getElementById('mo-parsed-images').value || '[]'); } catch (err) {}
+      try { parsedDetails = JSON.parse(document.getElementById('mo-parsed-details').value || '[]'); } catch (err) {}
 
       const orders = getAllStoredOrders();
+      let savedOrder = null;
       if (editId) {
         const idx = orders.findIndex(x => x.id === editId);
         if (idx !== -1) {
           orders[idx] = {
             ...orders[idx],
+            updatedAt: Date.now(),
             customer: document.getElementById('mo-name').value.trim(),
             phone: document.getElementById('mo-phone').value.trim(),
             localidad: document.getElementById('mo-localidad').value,
@@ -1518,6 +1799,8 @@
             building: document.getElementById('mo-building').value.trim() || 'N/A',
             notes: document.getElementById('mo-notes').value.trim() || 'Sin indicaciones adicionales',
             items: document.getElementById('mo-items').value.trim(),
+            ...(parsedImages.length ? { itemImages: parsedImages } : {}),
+            ...(parsedDetails.length ? { itemDetails: parsedDetails } : {}),
             total,
             mode,
             method: document.getElementById('mo-method').value,
@@ -1526,11 +1809,14 @@
             codPaid: stage === 5 || cod === 0 ? true : orders[idx].codPaid,
             stage
           };
+          savedOrder = orders[idx];
         }
       } else {
-        orders.unshift({
-          id: 'VRT-' + String(Date.now()).slice(-4),
-          ts: Date.now(),
+        const nowTs = Date.now();
+        savedOrder = {
+          id: 'VRT-' + String(nowTs).slice(-4),
+          ts: nowTs,
+          updatedAt: nowTs,
           source: 'manual',
           customer: document.getElementById('mo-name').value.trim(),
           phone: document.getElementById('mo-phone').value.trim(),
@@ -1540,6 +1826,8 @@
           building: document.getElementById('mo-building').value.trim() || 'N/A',
           notes: document.getElementById('mo-notes').value.trim() || 'Sin indicaciones adicionales',
           items: document.getElementById('mo-items').value.trim(),
+          itemImages: parsedImages,
+          itemDetails: parsedDetails,
           total,
           mode,
           method: document.getElementById('mo-method').value,
@@ -1547,9 +1835,11 @@
           cod,
           codPaid: stage === 5 || cod === 0,
           stage
-        });
+        };
+        orders.unshift(savedOrder);
       }
       saveOrders(orders);
+      if (savedOrder && typeof pushOrderToCloud === 'function') pushOrderToCloud(savedOrder);
       e.target.reset();
       closeNewOrderModal();
       renderAll();
@@ -1572,6 +1862,7 @@
     function confirmResetDashboard() {
       localStorage.setItem(ORDERS_KEY, JSON.stringify([]));
       localStorage.setItem('vertice_seed_vrt1001_synced_v1', '1');
+      localStorage.setItem('vertice_seed_vrt1002_sonia_sync_v1', '1');
       localStorage.setItem('vertice_seed_vrt1001_tissot_sync_v1', '1');
       localStorage.setItem('vertice_seed_vrt1001_marcela_sync_v1', '1');
       localStorage.setItem('vertice_seed_vrt1001_abono160_sync_v1', '1');
@@ -1646,11 +1937,11 @@
       { id: 's-04', kind: 'product', cat: 'gafas', title: 'Ray-Ban Aviador Gold Green', ref: 'RB-AVI-GLD', price: 41900, compare: 49900, colors: 2, imgBase: 'social_04_rayban' },
       { id: 's-05', kind: 'product', cat: 'gafas', title: 'Miu Miu Rimless Lilac', ref: 'MM-N02', price: 71900, compare: 0, colors: 4, imgBase: 'social_05_miumiu' },
       { id: 's-06', kind: 'product', cat: 'reloj', title: 'Casio G-Shock Royal Blue', ref: 'GS-N08', price: 81900, compare: 97900, colors: 4, imgBase: 'social_06_casio' },
-      { id: 's-07', kind: 'product', cat: 'gafas', title: 'Oakley Metal Prizm Ruby', ref: 'OK-15', price: 61900, compare: 0, colors: 3, imgBase: 'social_07_oakley' },
+      { id: 's-07', kind: 'product', cat: 'gafas', title: 'Oakley Metal Prizm', ref: 'OK-15', price: 61900, compare: 0, colors: 4, imgBase: 'social_07_oakley' },
       { id: 's-08', kind: 'product', cat: 'reloj', title: 'Invicta Bolt Zeus Gold', ref: 'IV-Z03', price: 141900, compare: 162900, colors: 2, imgBase: 'social_08_invicta' },
       { id: 's-09', kind: 'product', cat: 'reloj', title: 'Tommy Hilfiger Sky Gold', ref: 'TH-D02', price: 81900, compare: 97900, colors: 4, imgBase: 'social_09_tommy' },
       { id: 's-10', kind: 'product', cat: 'reloj', title: 'Tag Heuer Carrera Amarillo', ref: 'TH-C01-YEL', price: 101900, compare: 0, colors: 1, imgBase: 'social_10_otras' },
-      { id: 's-11', kind: 'product', cat: 'gafas', title: 'Cartier Panthère Ámbar', ref: 'CT-P01-AMB', price: 51900, compare: 59900, colors: 1, imgBase: 'social_11_cartier' },
+      { id: 's-11', kind: 'product', cat: 'gafas', title: 'Cartier Panthère Facet', ref: 'CT-P01-AMB', price: 51900, compare: 59900, colors: 2, imgBase: 'social_11_cartier' },
       { id: 's-12', kind: 'product', cat: 'reloj', title: 'Hublot Fusion Rose Gold', ref: 'HB-05', price: 91900, compare: 0, colors: 7, imgBase: 'social_12_hublot' },
       { id: 's-13', kind: 'product', cat: 'reloj', title: 'Swarovski Emerald Gold', ref: 'SW-D04', price: 71900, compare: 82900, colors: 6, imgBase: 'social_13_swarovski' },
       { id: 's-14', kind: 'product', cat: 'reloj', title: 'Tous Rose Blush', ref: 'TS-04', price: 71900, compare: 0, colors: 6, imgBase: 'social_14_tous' },
@@ -1664,9 +1955,8 @@
       { id: 's-22', kind: 'product', cat: 'reloj', title: 'Richard Mille X-Skeleton Racing Red', ref: 'RM-016', price: 111900, compare: 0, colors: 15, imgBase: 'social_22_richard_mille' },
       { id: 's-23', kind: 'product', cat: 'reloj', title: 'Diesel Four Time Bicolor Polar', ref: 'DS-02', price: 191900, compare: 229900, colors: 1, imgBase: 'social_23_diesel_four_time_bicolor_pol' },
       { id: 's-24', kind: 'product', cat: 'reloj', title: 'Invicta Crystal Signature Gold Champagne', ref: 'IV-CS02', price: 151900, compare: 174900, colors: 7, imgBase: 'social_24_invicta_crystal_signature' },
-      { id: 's-25', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat Blue Crystal', ref: 'MM-14', price: 51900, compare: 0, colors: 7, imgBase: 'social_25_miu_miu_cat' },
+      { id: 's-25', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat', ref: 'MM-14', price: 51900, compare: 0, colors: 7, imgBase: 'social_25_miu_miu_cat' },
       { id: 's-26', kind: 'product', cat: 'gafas', title: 'Miu Miu Rose Crystal', ref: 'MM-04', price: 61900, compare: 0, colors: 3, imgBase: 'social_26_miu_miu' },
-      { id: 's-27', kind: 'product', cat: 'gafas', title: 'Oakley Metal Prizm Blush', ref: 'OK-16', price: 61900, compare: 0, colors: 1, imgBase: 'social_27_oakley_metal_prizm' },
       { id: 's-28', kind: 'product', cat: 'gafas', title: 'Oakley Coast Green Mirror', ref: 'OK-11', price: 51900, compare: 59900, colors: 3, imgBase: 'social_28_oakley_coast' },
       { id: 's-29', kind: 'product', cat: 'gafas', title: 'Oakley Radar Black Shield', ref: 'OK-14', price: 41900, compare: 49900, colors: 1, imgBase: 'social_29_oakley_radar_black_shield' },
       { id: 's-30', kind: 'product', cat: 'gafas', title: 'Oakley Urban Pink Mirror', ref: 'OK-01', price: 41900, compare: 47900, colors: 1, imgBase: 'social_30_oakley_urban_pink_mirror' },
@@ -1686,22 +1976,15 @@
       { id: 's-44', kind: 'product', cat: 'gafas', title: 'Ray-Ban Clubmaster Round Green', ref: 'RB-CLUB-GRN', price: 41900, compare: 49900, colors: 1, imgBase: 'social_44_ray_ban_clubmaster' },
       { id: 's-45', kind: 'product', cat: 'gafas', title: 'Ray-Ban Angular Onyx', ref: 'RB-ANG-ONYX', price: 41900, compare: 49900, colors: 1, imgBase: 'social_45_ray_ban_angular_onyx' },
       { id: 's-46', kind: 'product', cat: 'gafas', title: 'Ray-Ban Round Forest', ref: 'RB-RND-FOR', price: 41900, compare: 49900, colors: 3, imgBase: 'social_46_ray_ban_round' },
-      { id: 's-47', kind: 'product', cat: 'gafas', title: 'Ray-Ban Imperial Octavia Ámbar', ref: 'RB-IMP-AMB', price: 61900, compare: 70900, colors: 1, imgBase: 'social_47_ray_ban_imperial_octavia_amb' },
-      { id: 's-48', kind: 'product', cat: 'gafas', title: 'Ray-Ban Imperial Octavia', ref: 'RB-IMP-OCT', price: 61900, compare: 73900, colors: 1, imgBase: 'social_48_ray_ban_imperial_octavia' },
-      { id: 's-49', kind: 'product', cat: 'gafas', title: 'Ray-Ban Heritage Crown Gold', ref: 'RB-HER-FOR', price: 51900, compare: 0, colors: 1, imgBase: 'social_49_ray_ban_heritage_crown_gold' },
-      { id: 's-50', kind: 'product', cat: 'gafas', title: 'Ray-Ban Heritage Crown Forest', ref: 'RB-HER-FOR', price: 51900, compare: 0, colors: 1, imgBase: 'social_50_ray_ban_heritage_crown_fores' },
-      { id: 's-51', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Amber', ref: 'RB-OV-AMB', price: 51900, compare: 0, colors: 1, imgBase: 'social_51_ray_ban_oval_coast_amber' },
-      { id: 's-52', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Noir', ref: 'RB-OV-NOIR', price: 51900, compare: 0, colors: 1, imgBase: 'social_52_ray_ban_oval_coast_noir' },
-      { id: 's-53', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Forest', ref: 'RB-OV-FOR', price: 51900, compare: 0, colors: 1, imgBase: 'social_53_ray_ban_oval_coast_forest' },
+      { id: 's-47', kind: 'product', cat: 'gafas', title: 'Ray-Ban Imperial Octavia', ref: 'RB-IMP-AMB', price: 61900, compare: 70900, colors: 2, imgBase: 'social_47_ray_ban_imperial_octavia_amb' },
+      { id: 's-49', kind: 'product', cat: 'gafas', title: 'Ray-Ban Heritage Crown', ref: 'RB-HER-FOR', price: 51900, compare: 0, colors: 2, imgBase: 'social_49_ray_ban_heritage_crown_gold' },
+      { id: 's-51', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast', ref: 'RB-OV-AMB', price: 51900, compare: 0, colors: 4, imgBase: 'social_51_ray_ban_oval_coast_amber' },
       { id: 's-54', kind: 'product', cat: 'gafas', title: 'Ray-Ban Golden Round Forest', ref: 'RB-RND-FOR2', price: 51900, compare: 0, colors: 1, imgBase: 'social_54_ray_ban_golden_round_forest' },
-      { id: 's-55', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Smoke', ref: 'RB-OV-SMK', price: 51900, compare: 0, colors: 1, imgBase: 'social_55_ray_ban_oval_coast_smoke' },
       { id: 's-56', kind: 'product', cat: 'gafas', title: 'Ray-Ban Everyday Crystal', ref: 'RB-EV-CRY', price: 51900, compare: 0, colors: 1, imgBase: 'social_56_ray_ban_everyday_crystal' },
       { id: 's-57', kind: 'product', cat: 'gafas', title: 'Ray-Ban Icons Optical', ref: 'RB-IC-OPT', price: 41900, compare: 49900, colors: 1, imgBase: 'social_57_ray_ban_icons_optical' },
       { id: 's-58', kind: 'product', cat: 'reloj', title: 'Saint Lumière Original', ref: 'DIC-9704', price: 111900, compare: 0, colors: 3, imgBase: 'social_58_saint_lumiere' },
       { id: 's-59', kind: 'product', cat: 'reloj', title: 'Saint Mini Digital Original', ref: 'DIC-9707', price: 111900, compare: 0, colors: 3, imgBase: 'social_59_saint_mini_digital' },
-      { id: 's-60', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat Bordeaux Crystal', ref: 'MM-N08', price: 51900, compare: 0, colors: 8, imgBase: 'social_60_miu_miu_bordeaux' },
-      { id: 's-61', kind: 'product', cat: 'reloj', title: 'Tissot T-Race Dama Fuchsia', ref: 'TT-D03', price: 91900, compare: 0, colors: 4, imgBase: 'social_61_tissot_t_race_dama' },
-      { id: 's-62', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat Smoke Crystal', ref: 'MM-N07', price: 51900, compare: 0, colors: 8, imgBase: 'social_62_miu_miu_smoke_crystal' }
+      { id: 's-61', kind: 'product', cat: 'reloj', title: 'Tissot T-Race Dama Fuchsia', ref: 'TT-D03', price: 91900, compare: 0, colors: 4, imgBase: 'social_61_tissot_t_race_dama' }
     ];
 
     let activeDashboardTab = 'operacion';
@@ -1709,33 +1992,94 @@
     let activeStoryCategory = 'all';
     let storySearchQuery = '';
 
+    function isAdminUrl(url) {
+      return /verticeadmo|dashboardtienda|dashboard-tienda/i.test(String(url || ''));
+    }
+
+    function normalizeCatalogBaseUrl(url) {
+      const clean = String(url || '').trim().replace(/#.*$/, '').replace(/\?.*$/, '');
+      if (!clean) return '';
+      if (/\.html?$/i.test(clean)) return clean;
+      return clean.endsWith('/') ? clean : `${clean}/`;
+    }
+
+    function isValidPublicCatalogUrl(url) {
+      const u = String(url || '').trim();
+      if (!/^https?:\/\//i.test(u)) return false;
+      if (isAdminUrl(u)) return false;
+      if (/verticebogota\.com/i.test(u)) return false;
+      return true;
+    }
+
     function getDefaultCatalogBaseUrl() {
       try {
         if (window.location.protocol.startsWith('http')) {
-          return window.location.href
-            .replace(/#.*$/, '')
-            .replace(/\?.*$/, '')
-            .replace(/dashboard-tienda\/DashboardTienda\.html$/i, 'catalogo-principal/CatalogoPrincipal.html');
+          const href = window.location.href.replace(/#.*$/, '').replace(/\?.*$/, '');
+          if (/dashboard-tienda\/DashboardTienda\.html$/i.test(href)) {
+            return href.replace(/dashboard-tienda\/DashboardTienda\.html$/i, 'catalogo-principal/CatalogoPrincipal.html');
+          }
+          if (!isAdminUrl(href)) {
+            return normalizeCatalogBaseUrl(href);
+          }
         }
       } catch (e) {}
-      return 'https://verticebogota.com';
+      return '';
+    }
+
+    function updateCatalogUrlWarning(url) {
+      const warn = document.getElementById('catalog-url-warning');
+      const okEl = document.getElementById('catalog-url-ok');
+      const valid = isValidPublicCatalogUrl(url);
+      if (warn) {
+        if (valid) warn.classList.add('hidden');
+        else warn.classList.remove('hidden');
+      }
+      if (okEl) {
+        if (valid) okEl.classList.remove('hidden');
+        else okEl.classList.add('hidden');
+      }
     }
 
     function getCatalogBaseUrl() {
-      const saved = (localStorage.getItem(CATALOG_URL_KEY) || '').trim();
-      return (saved || getDefaultCatalogBaseUrl()).replace(/\/+$/, '');
+      const saved = normalizeCatalogBaseUrl(localStorage.getItem(CATALOG_URL_KEY) || '');
+      if (isValidPublicCatalogUrl(saved)) return saved;
+      return getDefaultCatalogBaseUrl();
     }
 
     function updateCatalogBaseUrl(val) {
-      localStorage.setItem(CATALOG_URL_KEY, (val || '').trim());
+      const raw = String(val || '').trim();
+      const normalized = normalizeCatalogBaseUrl(raw);
+      updateCatalogUrlWarning(normalized);
+      if (!normalized || isAdminUrl(normalized) || /verticebogota\.com/i.test(normalized)) {
+        if (!raw) localStorage.removeItem(CATALOG_URL_KEY);
+        renderStoriesGrid();
+        return;
+      }
+      if (isValidPublicCatalogUrl(normalized)) {
+        localStorage.setItem(CATALOG_URL_KEY, normalized);
+      }
       renderStoriesGrid();
     }
 
     function resetCatalogBaseUrl() {
       localStorage.removeItem(CATALOG_URL_KEY);
       const inp = document.getElementById('catalog-base-url-input');
-      if (inp) inp.value = getCatalogBaseUrl();
+      const defUrl = getCatalogBaseUrl();
+      if (inp) inp.value = defUrl;
+      updateCatalogUrlWarning(defUrl);
       renderStoriesGrid();
+    }
+
+    function ensureCatalogUrlConfigured() {
+      const base = getCatalogBaseUrl();
+      if (isValidPublicCatalogUrl(base)) return true;
+      const inp = document.getElementById('catalog-base-url-input');
+      if (inp) {
+        inp.focus();
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      updateCatalogUrlWarning(base);
+      return false;
     }
 
     function getTodayDateKey() {
@@ -1763,9 +2107,18 @@
 
     function buildStoryLink(item) {
       const base = getCatalogBaseUrl();
-      if (!item.ref) return base;
-      const sep = base.includes('?') ? '&' : '?';
-      return `${base}${sep}ref=${encodeURIComponent(item.ref)}`;
+      const refPart = item.ref ? `?ref=${encodeURIComponent(item.ref)}` : '';
+      if (!base) {
+        return refPart ? `https://TU-CATALOGO/${refPart}` : 'https://TU-CATALOGO/';
+      }
+      let out = `${base}${refPart}`;
+      const syncUrl = typeof getCloudSyncUrl === 'function' ? getCloudSyncUrl() : '';
+      const defSync = typeof DEFAULT_CLOUD_SYNC_URL !== 'undefined' ? DEFAULT_CLOUD_SYNC_URL : '';
+      if (syncUrl && syncUrl !== defSync) {
+        const sep = out.includes('?') ? '&' : '?';
+        out = `${out}${sep}sync=${encodeURIComponent(syncUrl)}`;
+      }
+      return out;
     }
 
     function buildStoryCaption(item) {
@@ -1794,9 +2147,19 @@
       return `${item.imgBase}_${fmt}.jpg`;
     }
 
+    const IS_GITHUB_PAGES = typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io');
+
+    function getHookSvgPlaceholder(item) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280"><rect width="720" height="1280" fill="#012D1D"/><text x="56" y="120" fill="#F5E6C4" font-family="Georgia,serif" font-size="36" font-weight="700">VÉRTICE</text><text x="56" y="540" fill="#F5E6C4" font-family="Georgia,serif" font-size="42" font-weight="700">${(item.title || 'Colección VÉRTICE').replace(/[<>&"]/g, '')}</text><text x="56" y="610" fill="#FFFFFF" font-family="sans-serif" font-size="24">256 modelos · Bogotá</text></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
     function getStoryImagePath(item, fmt = activeStoryFormat) {
       const cacheKey = `${item.id}_${fmt}`;
       if (storyCanvasCache[cacheKey]) return storyCanvasCache[cacheKey];
+      if (IS_GITHUB_PAGES) {
+        return (item.ref && STORY_FALLBACK_PHOTOS[item.ref]) ? STORY_FALLBACK_PHOTOS[item.ref] : getHookSvgPlaceholder(item);
+      }
       return `../../images/${getStoryFilename(item, fmt)}`;
     }
 
@@ -1937,7 +2300,8 @@
         img.crossOrigin = 'anonymous';
         img.onload = () => resolve(drawBase(img));
         img.onerror = () => resolve(drawBase(null));
-        img.src = photoUrl;
+        const sep = photoUrl.includes('?') ? '&' : '?';
+        img.src = `${photoUrl}${sep}cors=1`;
       });
     }
 
@@ -1945,7 +2309,8 @@
       const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
       if (!item || imgEl.dataset.fallbackDone === '1') return;
       const file = getStoryFilename(item);
-      if (!imgEl.dataset.triedRoot) {
+      const isGhPages = typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io');
+      if (!isGhPages && !imgEl.dataset.triedRoot) {
         imgEl.dataset.triedRoot = '1';
         imgEl.src = `images/${file}`;
         return;
@@ -1978,27 +2343,31 @@
     }
 
     async function downloadStoryImage(id, btn) {
-      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      const itemIdx = SOCIAL_STORIES_KIT.findIndex(x => x.id === id);
+      const item = itemIdx !== -1 ? SOCIAL_STORIES_KIT[itemIdx] : null;
       if (!item) return;
       const origHtml = btn ? btn.innerHTML : '';
       if (btn) btn.innerHTML = `<span class="material-symbols-outlined text-[14px] animate-spin">progress_activity</span><span>...</span>`;
       try {
-        const filename = `VERTICE_${(item.ref || item.id)}_${activeStoryFormat}.jpg`;
-        const candidates = [getStoryImagePath(item), `images/${getStoryFilename(item)}`];
+        const seqPrefix = String(itemIdx + 1).padStart(3, '0');
+        const filename = `${seqPrefix}_VERTICE_${(item.ref || item.id)}_${activeStoryFormat}.jpg`;
         let blobUrl = null;
-        for (const src of candidates) {
-          if (src.startsWith('data:')) {
-            blobUrl = await toOpenableUrl(src);
-            break;
-          }
-          try {
-            const resp = await fetch(src);
-            if (resp.ok) {
-              const blob = await resp.blob();
-              blobUrl = URL.createObjectURL(blob);
+        if (!IS_GITHUB_PAGES) {
+          const candidates = [getStoryImagePath(item), `images/${getStoryFilename(item)}`];
+          for (const src of candidates) {
+            if (src.startsWith('data:')) {
+              blobUrl = await toOpenableUrl(src);
               break;
             }
-          } catch (e) {}
+            try {
+              const resp = await fetch(src);
+              if (resp.ok) {
+                const blob = await resp.blob();
+                blobUrl = URL.createObjectURL(blob);
+                break;
+              }
+            } catch (e) {}
+          }
         }
         if (!blobUrl) {
           const dataUrl = await buildCanvasStoryDataUrl(item, activeStoryFormat);
@@ -2054,22 +2423,33 @@
     }
 
     function copyMainCatalogUrl(btn) {
+      if (!ensureCatalogUrlConfigured()) return;
       copyTextFast(getCatalogBaseUrl(), btn, '¡Link copiado!');
     }
 
     function copyStoryLink(id, btn) {
+      if (!ensureCatalogUrlConfigured()) return;
       const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
       if (!item) return;
       copyTextFast(buildStoryLink(item), btn, '¡Link copiado!');
     }
 
+    function openStoryLinkTest(id) {
+      if (!ensureCatalogUrlConfigured()) return;
+      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      if (!item) return;
+      window.open(buildStoryLink(item), '_blank', 'noopener,noreferrer');
+    }
+
     function copyStoryFull(id, btn) {
+      if (!ensureCatalogUrlConfigured()) return;
       const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
       if (!item) return;
       copyTextFast(buildStoryCaption(item), btn, '¡Texto + link!');
     }
 
     function sendStoryToWa(id) {
+      if (!ensureCatalogUrlConfigured()) return;
       const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
       if (!item) return;
       const text = buildStoryCaption(item);
@@ -2092,6 +2472,14 @@
       pOpen.href = imgPath;
       if (imgPath.startsWith('data:')) {
         toOpenableUrl(imgPath).then((openUrl) => { pOpen.href = openUrl; });
+      }
+      if (IS_GITHUB_PAGES && !storyCanvasCache[`${item.id}_${activeStoryFormat}`]) {
+        buildCanvasStoryDataUrl(item, activeStoryFormat).then((url) => {
+          if (url && currentPreviewStoryId === id) {
+            pImg.src = url;
+            toOpenableUrl(url).then((openUrl) => { pOpen.href = openUrl; });
+          }
+        });
       }
       const modal = document.getElementById('story-preview-modal');
       modal.classList.remove('hidden');
@@ -2148,10 +2536,14 @@
     }
 
     function renderDifusionView() {
+      const badgeEl = document.getElementById('difusion-count-badge');
+      if (badgeEl) badgeEl.textContent = String(SOCIAL_STORIES_KIT.length);
       const urlInp = document.getElementById('catalog-base-url-input');
-      if (urlInp && !urlInp.value) {
-        urlInp.value = getCatalogBaseUrl();
+      const currentBase = getCatalogBaseUrl();
+      if (urlInp && (!urlInp.value || !isValidPublicCatalogUrl(urlInp.value))) {
+        urlInp.value = currentBase;
       }
+      updateCatalogUrlWarning(urlInp ? urlInp.value : currentBase);
       const postedMap = getPostedTodayMap();
       const postedCount = Object.keys(postedMap).length;
       const counterEl = document.getElementById('posted-today-counter');
@@ -2229,7 +2621,7 @@
           <article class="bg-surface-container-lowest border ${isPosted ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-outline-variant'} rounded-lg p-3.5 flex flex-col justify-between gap-3">
             <div class="flex gap-3">
               <button type="button" onclick="openStoryPreview('${item.id}')" class="w-20 h-24 rounded border border-outline-variant bg-surface-container overflow-hidden shrink-0 group relative" title="Ver imagen grande">
-                <img src="${imgPath}" alt="${item.title}" loading="lazy" onerror="handleStoryImgError(this, '${item.id}')" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img data-story-id="${item.id}" src="${imgPath}" alt="${item.title}" decoding="async" onerror="handleStoryImgError(this, '${item.id}')" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                 <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/65 text-white text-[9px] font-mono">${activeStoryFormat.replace('x', ':')}</span>
               </button>
               <div class="min-w-0 flex-1 space-y-1">
@@ -2245,10 +2637,16 @@
 
             <div class="bg-surface-container-low border border-outline-variant/70 rounded px-2.5 py-1.5 flex items-center justify-between gap-2">
               <span class="font-mono text-[11px] text-primary truncate" title="${link}">${link}</span>
-              <button type="button" onclick="copyStoryLink('${item.id}', this)" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface border border-outline-variant hover:border-primary text-[11px] font-semibold text-on-surface shrink-0">
-                <span class="material-symbols-outlined text-[14px]">link</span>
-                <span>Copiar link</span>
-              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="openStoryLinkTest('${item.id}')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface border border-outline-variant hover:border-primary text-[11px] font-semibold text-on-surface-variant hover:text-primary" title="Abrir link para verificar que lleva al producto">
+                  <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                  <span>Probar</span>
+                </button>
+                <button type="button" onclick="copyStoryLink('${item.id}', this)" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface border border-outline-variant hover:border-primary text-[11px] font-semibold text-on-surface">
+                  <span class="material-symbols-outlined text-[14px]">link</span>
+                  <span>Copiar</span>
+                </button>
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-outline-variant/50">
@@ -2278,10 +2676,221 @@
           </article>
         `;
       }).join('');
+
+      if (IS_GITHUB_PAGES) {
+        const fmtSnapshot = activeStoryFormat;
+        filtered.forEach((item) => {
+          if (storyCanvasCache[`${item.id}_${fmtSnapshot}`]) return;
+          buildCanvasStoryDataUrl(item, fmtSnapshot).then((url) => {
+            if (!url || activeStoryFormat !== fmtSnapshot) return;
+            const imgEl = grid.querySelector(`img[data-story-id="${item.id}"]`);
+            if (imgEl && imgEl.src !== url) imgEl.src = url;
+          });
+        });
+      }
+    }
+
+    // === SINCRONIZACIÓN AUTOMÁTICA EN LA NUBE (GOOGLE SHEETS / APPS SCRIPT) ===
+    const CLOUD_SYNC_KEY = 'vertice_cloud_sync_url_v1';
+    const DEFAULT_CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbyu6zIhL1T4Ed0txFX2OOLlwLlokc6HS3kGMD5VS2h5iavizGK9TkDJ7qiI-VprSV4/exec';
+    const APPS_SCRIPT_TEMPLATE = `function getSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('Pedidos');
+  if (!sh) {
+    sh = ss.insertSheet('Pedidos');
+    sh.appendRow(['id', 'updatedAt', 'customer', 'phone', 'total', 'stage', 'json']);
+  }
+  return sh;
+}
+
+function doGet(e) {
+  var sh = getSheet_();
+  var rows = sh.getDataRange().getValues();
+  var orders = [];
+  for (var i = 1; i < rows.length; i++) {
+    try {
+      if (rows[i][6]) orders.push(JSON.parse(rows[i][6]));
+    } catch (err) {}
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, orders: orders }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  var order = body.order;
+  if (!order || !order.id) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var sh = getSheet_();
+  var rows = sh.getDataRange().getValues();
+  var foundRow = -1;
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(order.id)) { foundRow = i + 1; break; }
+  }
+  var vals = [order.id, order.updatedAt || order.ts || Date.now(), order.customer || '', order.phone || '', order.total || 0, order.stage || 1, JSON.stringify(order)];
+  if (foundRow > 0) sh.getRange(foundRow, 1, 1, vals.length).setValues([vals]);
+  else sh.appendRow(vals);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, id: order.id }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function getCloudSyncUrl() {
+      try {
+        const saved = (localStorage.getItem(CLOUD_SYNC_KEY) || '').trim();
+        return saved || DEFAULT_CLOUD_SYNC_URL;
+      } catch (e) {
+        return DEFAULT_CLOUD_SYNC_URL;
+      }
+    }
+
+    function updateCloudSyncBadge() {
+      const url = getCloudSyncUrl();
+      const btn = document.getElementById('cloud-sync-btn');
+      const dot = document.getElementById('cloud-sync-dot');
+      const label = document.getElementById('cloud-sync-label');
+      const refreshBtn = document.getElementById('cloud-sync-refresh-btn');
+      if (!btn || !dot || !label) return;
+      if (url) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 transition-colors';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        label.textContent = 'Nube: Conectada';
+        if (refreshBtn) { refreshBtn.classList.remove('hidden'); refreshBtn.classList.add('inline-flex'); }
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 transition-colors';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        label.textContent = 'Nube: Sin conectar';
+        if (refreshBtn) { refreshBtn.classList.add('hidden'); refreshBtn.classList.remove('inline-flex'); }
+      }
+    }
+
+    function openCloudSyncModal() {
+      const inp = document.getElementById('cloud-sync-url-input');
+      const msg = document.getElementById('cloud-sync-status-msg');
+      if (inp) inp.value = getCloudSyncUrl();
+      if (msg) msg.classList.add('hidden');
+      const modal = document.getElementById('cloud-sync-modal');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    function closeCloudSyncModal() {
+      const modal = document.getElementById('cloud-sync-modal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    function copyAppsScriptCode(btn) {
+      copyTextFast(APPS_SCRIPT_TEMPLATE, btn, '¡Código copiado!');
+    }
+
+    function clearCloudSyncUrl() {
+      localStorage.removeItem(CLOUD_SYNC_KEY);
+      const inp = document.getElementById('cloud-sync-url-input');
+      if (inp) inp.value = '';
+      updateCloudSyncBadge();
+      renderStoriesGrid();
+      const msg = document.getElementById('cloud-sync-status-msg');
+      if (msg) {
+        msg.className = 'p-2.5 rounded border border-outline-variant bg-surface-container-low text-[11px] text-on-surface';
+        msg.textContent = 'Conexión en la nube desconectada de este navegador.';
+        msg.classList.remove('hidden');
+      }
+    }
+
+    async function saveAndTestCloudSync(btn) {
+      const inp = document.getElementById('cloud-sync-url-input');
+      const msg = document.getElementById('cloud-sync-status-msg');
+      const url = (inp?.value || '').trim();
+      if (!url || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(url)) {
+        if (msg) {
+          msg.className = 'p-2.5 rounded border border-secondary/40 bg-secondary-container/40 text-[11px] text-secondary font-medium';
+          msg.textContent = 'Pega una URL válida de Google Apps Script terminada en /exec.';
+          msg.classList.remove('hidden');
+        }
+        return;
+      }
+      localStorage.setItem(CLOUD_SYNC_KEY, url);
+      updateCloudSyncBadge();
+      renderStoriesGrid();
+      const orig = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>Probando...</span>'; }
+      const ok = await syncOrdersFromCloud(false);
+      if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+      if (msg) {
+        if (ok) {
+          msg.className = 'p-2.5 rounded border border-emerald-300 bg-emerald-50 text-[11px] text-emerald-900 font-medium';
+          msg.textContent = '✅ ¡Conexión exitosa! Todos los pedidos que entren desde tus links con nube aparecerán aquí automáticamente.';
+        } else {
+          msg.className = 'p-2.5 rounded border border-amber-300 bg-amber-50 text-[11px] text-amber-900';
+          msg.textContent = '⚠️ URL guardada, pero no respondió aún. Verifica que en Apps Script hayas elegido "Quién tiene acceso: Cualquier persona".';
+        }
+        msg.classList.remove('hidden');
+      }
+    }
+
+    function pushOrderToCloud(order) {
+      const url = getCloudSyncUrl();
+      if (!url || !order || !order.id) return;
+      try {
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'upsertOrder', order })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    async function syncOrdersFromCloud(silent, btn) {
+      const url = getCloudSyncUrl();
+      if (!url) return false;
+      const iconEl = btn ? btn.querySelector('.material-symbols-outlined') : null;
+      if (iconEl) iconEl.classList.add('animate-spin');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=listOrders&t=${Date.now()}`, { method: 'GET' });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.orders)) {
+          const local = getAllStoredOrders();
+          const map = new Map();
+          local.forEach(o => { if (o && o.id) map.set(o.id, o); });
+          let changed = false;
+          data.orders.forEach(remote => {
+            if (!remote || !remote.id) return;
+            const prev = map.get(remote.id);
+            if (!prev) {
+              map.set(remote.id, remote);
+              changed = true;
+            } else {
+              const rUpd = Number(remote.updatedAt || remote.ts || 0);
+              const lUpd = Number(prev.updatedAt || prev.ts || 0);
+              if (rUpd > lUpd || Number(remote.stage || 1) > Number(prev.stage || 1)) {
+                map.set(remote.id, { ...prev, ...remote });
+                changed = true;
+              }
+            }
+          });
+          if (changed) {
+            const merged = Array.from(map.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+            saveOrders(merged);
+            renderAll();
+          }
+          if (iconEl) iconEl.classList.remove('animate-spin');
+          return true;
+        }
+      } catch (e) {
+        if (!silent) console.warn('Cloud sync error', e);
+      }
+      if (iconEl) iconEl.classList.remove('animate-spin');
+      return false;
     }
 
     window.addEventListener('storage', renderAll);
+    updateCloudSyncBadge();
     renderAll();
+    syncOrdersFromCloud(true);
+    setInterval(() => syncOrdersFromCloud(true), 20000);
   </script>
 
 
